@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Конспект-вики</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap">
+<style>
+/* VOICE everyday work tool for one reader: the text leads, everything else whispers.
+   IDEA a working copy of a book: passages in the main column, pencilled marginalia beside each, small paper flags stuck onto words.
+   PICTURE the open passage with its margin notes and its stuck-on flags.
+   COLOUR white sheet, deep ink, indigo for structure; sticker yellow, burning red, overdue dark red; voices by colour.
+   TYPE Literata for reading, IBM Plex Sans for the catalogue and flags.
+   LAYOUT three areas: calendar ribbon on top; reading area (text + margin) left; history and topics on the right. Phone: one area with a tab bar. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#141519);--ink:light-dark(#1b1c21,#e7e7ec);--muted:light-dark(#5d606b,#a0a3ae);--rule:light-dark(#e2e2e7,#2e3039);
+  --plate:light-dark(#27317a,#9fa9f2);--on-plate:light-dark(#ffffff,#141519);--soft:light-dark(#eceef8,#252840);--side:light-dark(#f4f4f2,#1b1c22);
+  --paper:light-dark(#ffd84a,#e8c445);--paper-ink:#3a2f0b;--wait:light-dark(#d9d6cc,#5a5850);--burn:light-dark(#d6342c,#e0524a);--over:light-dark(#8e1f1f,#a83434);--danger:light-dark(#a3342b,#ec9187);
+  --v-author:light-dark(#7a5a2e,#d6b07a);--v-claude:light-dark(#27317a,#9fa9f2);--v-me:light-dark(#2f6b4f,#86cba7);--v-talk:light-dark(#6b4a7a,#c9a8da);
+  --s-canon:light-dark(#2f6b4f,#86cba7);--s-prop:light-dark(#27317a,#9fa9f2);--s-open:light-dark(#9a6a00,#e2c15a);
+  --read:"Literata",Georgia,"Times New Roman",serif;--ui:"IBM Plex Sans","Segoe UI",Arial,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--ui);overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+:focus-visible{outline:2px solid var(--plate);outline-offset:2px;border-radius:4px}
+.app{height:100%;display:grid;grid-template-columns:minmax(0,1fr) 250px;grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"bar bar" "rib rib" "read side" "tabs tabs";
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+.app.focus{grid-template-columns:minmax(0,1fr);grid-template-areas:"bar" "rib" "read" "tabs"}.app.focus .hist,.app.focus .side{display:none}
+.bar{grid-area:bar;display:flex;align-items:center;gap:12px;padding:8px 16px;border-bottom:1px solid var(--rule)}
+.bar b{font-size:17px;font-weight:700}.crumb{color:var(--muted);font-size:13px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pane{display:flex;flex-direction:column;overflow:hidden}
+.ph{display:flex;align-items:center;gap:8px;min-height:42px;padding:6px 14px;border-bottom:1px solid var(--rule);font-size:13px;color:var(--muted)}.ph b{color:var(--ink);font-weight:600;flex:1}
+.pb{flex:1;overflow-y:auto;position:relative}
+.read{grid-area:read;container-type:inline-size}
+.hist{grid-area:hist;border-left:1px solid var(--rule)}
+.side{grid-area:side;background:var(--side);border-left:1px solid var(--rule)}
+.tabs{grid-area:tabs;display:none}
+.rib{grid-area:rib;display:flex;gap:6px;padding:7px 12px;border-bottom:1px solid var(--rule);overflow-x:auto;background:var(--soft)}
+.day{flex:1 0 auto;min-width:92px;display:flex;flex-direction:column;gap:5px;padding:5px 8px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);min-height:58px}
+.day.past{opacity:.5}.day.today{border-color:var(--plate);box-shadow:inset 0 0 0 1px var(--plate)}.day.over{flex:0 0 auto;background:color-mix(in srgb,var(--over) 10%,var(--bg))}.day.later{flex:0 0 auto;min-width:80px}
+.dl{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:6px;white-space:nowrap}.day.today .dl{color:var(--plate);font-weight:600}
+.minis{display:flex;flex-wrap:wrap;gap:4px}
+.mini{min-width:30px;height:24px;padding:0 5px;border-radius:2px;font-size:12px;font-weight:700;display:grid;place-items:center;background:var(--c);color:var(--cc);box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.mini.here{outline:2px solid var(--plate);outline-offset:1px}
+.btn{padding:8px 14px;border-radius:8px;font-weight:500;min-height:38px;white-space:nowrap}.btn.main{background:var(--plate);color:var(--on-plate)}.btn.line{border:1px solid var(--rule)}.btn.warn{color:var(--danger)}
+.ghost{color:var(--plate);font-size:13.5px;font-weight:500;padding:6px 8px;border-radius:7px}.ghost:hover{background:var(--soft)}
+.s-normal{--c:var(--paper);--cc:var(--paper-ink)}.s-burn{--c:var(--burn);--cc:#fff}.s-over{--c:var(--over);--cc:#fff}.s-wait{--c:var(--wait);--cc:#2a2a2a}
+.art{max-width:1120px;padding:20px clamp(16px,3vw,40px) 80px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}.code{font-weight:700;letter-spacing:.02em}
+.chip{border:1px solid var(--rule);border-radius:999px;padding:1px 9px;color:var(--muted);white-space:nowrap}
+.st{display:inline-flex;align-items:center;gap:6px;color:var(--c)}.st::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+h1{font:600 clamp(28px,3.4vw,40px)/1.15 var(--read);letter-spacing:-.02em;margin:8px 0 4px;text-wrap:balance}h1 small{font-size:.55em;color:var(--muted);font-weight:400}
+.alias{color:var(--muted);font-size:13.5px;margin:0 0 12px}
+.seg{display:inline-flex;gap:2px;background:var(--rule);border-radius:8px;padding:2px}.seg button{padding:6px 14px;border-radius:6px;font-size:14px;min-height:34px}.seg button[aria-pressed=true]{background:var(--bg);font-weight:600}
+.toolrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding-bottom:10px}
+.hint{color:var(--muted);font-size:13px;line-height:1.5;margin:0}
+.pass{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:32px;padding:20px 0;border-top:1px solid var(--rule)}
+.ref{font-size:13px;color:var(--muted);margin-bottom:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rel{font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}.rel.direct{color:var(--plate)}.rel.indirect{color:var(--muted);border-style:dashed}
+.para{font-size:12px;font-weight:600;color:var(--v-talk);white-space:nowrap}
+.late{font-size:12px;font-weight:600;color:var(--s-open);white-space:nowrap}
+.block{margin-top:26px;padding-top:14px;border-top:2px solid var(--plate);max-width:760px}.block h3{margin:0;font-size:14px;font-weight:700;color:var(--plate)}
+.tbl{overflow-x:auto;margin-top:10px}.tbl table{border-collapse:collapse;font-size:14px;width:100%}.tbl th,.tbl td{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid var(--rule);vertical-align:top}.tbl th{color:var(--muted);font-weight:500}.tbl td.n2{font-variant-numeric:tabular-nums;white-space:nowrap}.tbl tr.big td{font-weight:600}
+.text{margin:0;font:18px/1.95 var(--read)}
+.margin{display:flex;flex-direction:column;gap:14px;padding-top:24px}
+.mn{border-left:2px solid var(--c);padding:1px 0 1px 11px}.mn b{display:block;font-size:12.5px;color:var(--c);font-weight:600}.mn p{margin:2px 0 0;font:14.5px/1.55 var(--read)}.mn p+p{margin-top:6px}
+.mn[data-w=author] p{font-style:italic}
+.general{padding:20px 0;border-top:1px solid var(--rule);display:flex;flex-direction:column;gap:14px;max-width:70ch}.general h2{margin:0;font-size:14px;color:var(--muted);font-weight:600}
+.empty{color:var(--muted);font:16px/1.6 var(--read);margin:0;padding:16px 0;border-top:1px solid var(--rule)}
+.lnk{display:inline;color:var(--plate);text-decoration:underline;text-underline-offset:3px;font:inherit}.dead{border-bottom:1px dashed var(--muted)}
+.add textarea{width:100%;padding:8px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);font:15px/1.5 var(--read);resize:vertical}
+.stk{cursor:pointer;white-space:normal}
+.stk .ph2{background:color-mix(in srgb,var(--c) 30%,transparent);box-shadow:inset 0 -2px 0 var(--c);border-radius:2px;padding:0 1px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.tag{display:inline-grid;place-items:center;min-width:21px;height:19px;padding:0 4px;margin:0 2px 0 3px;vertical-align:.5em;font:700 12px/1 var(--ui);background:var(--c);color:var(--cc);border-radius:2px 2px 2px 0;box-shadow:0 1px 3px rgba(0,0,0,.3);transform:rotate(-5deg);text-indent:0}
+.stk:hover .tag,.stk.on .tag{transform:rotate(0) scale(1.12)}.stk.on .ph2{background:color-mix(in srgb,var(--c) 50%,transparent)}
+.s-burn .tag{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--burn) 35%,transparent)}}
+.flash .ph2{animation:flash 1.2s ease-out 2}@keyframes flash{30%{background:color-mix(in srgb,var(--c) 85%,transparent)}}
+.pop{position:absolute;z-index:6;width:300px;background:var(--bg);border:1px solid var(--rule);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.22);overflow:hidden}
+.pop .top{padding:10px 12px;background:var(--c);color:var(--cc);display:flex;flex-direction:column;gap:2px}.pop .top small{font-size:12px;opacity:.85}.pop .top b{font:600 16px/1.3 var(--read)}
+.pop .body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px;font-size:14px}
+.pop .acts{display:flex;flex-wrap:wrap;gap:6px}.pop .acts button{padding:6px 10px;border-radius:7px;border:1px solid var(--rule);font-size:13px;min-height:34px}.pop .acts .mainb{background:var(--plate);color:var(--on-plate);border-color:var(--plate)}
+.f{display:flex;flex-direction:column;gap:4px}.f>span{font-size:12.5px;color:var(--muted)}
+.f input,.f select,.f textarea{padding:8px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);font-size:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.orphans{margin:0 0 10px;padding:8px 12px;border-left:3px solid var(--s-open);font-size:13.5px}
+dl.fields{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 18px;margin:16px 0;font-size:15px;max-width:760px}dl.fields dt{color:var(--muted)}dl.fields dd{margin:0;font-family:var(--read)}
+.sub{font-size:13px;font-weight:600;margin:18px 0 6px}
+.where{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;font-size:14px}.where li::before{content:"↳ ";color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:6px}.link{border:1px solid var(--rule);border-radius:999px;padding:5px 11px;font-size:13px;min-height:32px}.link:hover{border-color:var(--plate);color:var(--plate)}
+.log{list-style:none;margin:0;padding:12px 14px 20px 30px;position:relative}
+.log::before{content:"";position:absolute;left:19px;top:14px;bottom:20px;width:2px;background:var(--rule)}
+.log li{position:relative;padding:0 0 16px;display:flex;flex-direction:column;gap:3px}
+.log li::before{content:"";position:absolute;left:-15px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--bg);border:2px solid var(--plate)}
+.lh{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;font-size:12.5px;color:var(--muted)}.lh b{color:var(--ink);font-size:13.5px}
+.ba{font:14px/1.45 var(--read)}.ba s{color:var(--muted)}.why{font-size:13px;color:var(--muted)}
+.hform{padding:12px 14px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--rule)}
+.search{margin:12px;width:calc(100% - 24px);padding:9px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);font-size:16px}
+.sec{padding:10px 14px 4px;font-size:13px;font-weight:700;display:flex;gap:8px}.sec span{color:var(--muted);font-weight:500}
+.top2{padding:6px 14px 2px 22px;font-size:13px;color:var(--muted);display:flex;gap:6px}
+.item{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:6px;align-items:baseline;width:calc(100% - 16px);margin:1px 8px;padding:7px 10px 7px 14px;border-radius:7px;line-height:1.3}
+.item:hover{background:var(--soft)}.item[aria-current=true]{background:var(--plate);color:var(--on-plate)}.item[aria-current=true] .n{color:var(--on-plate)}
+.n{font-size:12px;color:var(--muted)}.dot{width:8px;height:8px;border-radius:50%;background:var(--c);align-self:center}
+details.rules{margin:16px 12px 24px;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);font-size:13px}details.rules summary{cursor:pointer;font-weight:600}
+details.rules ol{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:5px}
+.shade{position:fixed;inset:0;z-index:20;background:rgba(10,12,18,.45);display:grid;place-items:center;padding:16px}
+.modal{width:min(520px,100%);max-height:calc(100% - 32px);overflow-y:auto;background:var(--bg);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.35);padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.modal h2{margin:0;font:600 22px/1.2 var(--read)}
+.warnbox{border-left:3px solid var(--s-open);padding:6px 10px;font-size:13.5px;margin:0}.okbox{border-left:3px solid var(--s-canon);padding:6px 10px;font-size:13.5px;margin:0}
+@container (max-width:780px){.pass{grid-template-columns:minmax(0,1fr);gap:8px}.margin{padding:8px 0 0 14px;border-left:1px dashed var(--rule)}}
+@media(max-width:1000px){
+  .app,.app.focus{grid-template-columns:minmax(0,1fr);grid-template-areas:"bar" "rib" "only" "tabs"}
+  .read,.hist,.side{grid-area:only;border:0}
+  .app:not([data-view=read]) .read,.app:not([data-view=hist]) .hist,.app:not([data-view=side]) .side{display:none!important}
+  .app[data-view=hist] .hist,.app[data-view=side] .side{display:flex!important}
+  .tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--rule);background:var(--bg)}
+  .tabs button{min-height:50px;font-size:14px;color:var(--muted)}.tabs button[aria-current=true]{color:var(--plate);font-weight:600;box-shadow:inset 0 3px 0 var(--plate)}
+  #focusBtn{display:none}}
+@media(max-width:600px){.crumb{display:none}.two{grid-template-columns:1fr}dl.fields{grid-template-columns:1fr;gap:2px}dl.fields dd{margin-bottom:8px}.text{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.s-burn .tag,.flash .ph2{animation:none}.tag,.stk:hover .tag{transform:none}}
+h2.chap{font:600 20px/1.3 var(--read);margin:28px 0 0;padding-top:14px;border-top:2px solid var(--plate)}
+.pass.target{animation:tgt 2.4s ease-out}@keyframes tgt{0%,40%{background:color-mix(in srgb,var(--plate) 12%,transparent)}}
+.forart{font:inherit;font-weight:500;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.link.small{padding:2px 9px;min-height:26px;font-size:12.5px}
+.ref .lnk{font-size:13px}
+@media(prefers-reduced-motion:reduce){.pass.target{animation:none;background:color-mix(in srgb,var(--plate) 8%,transparent)}}
+.meta{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:13px;min-height:30px}.meta .ghost{padding:2px 6px 2px 0;font-size:13px}.meta .ghost::after{content:"";display:inline-block;width:1px;height:14px;background:var(--rule);margin-left:10px;vertical-align:-2px}
+.meta .alias{margin:0;font-size:13px}
+.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:2px 0 14px}
+.head h1{margin:0;font-size:clamp(26px,2.6vw,32px);line-height:1.1}
+.ctl{display:flex;flex-wrap:wrap;gap:8px}.ctl .seg button{padding:4px 11px;font-size:13px;min-height:30px}
+.toolrow{padding-bottom:12px}
+.art{max-width:none}
+.pass{grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:28px}
+.margin{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px 22px;align-content:start}
+.margin>.ghost,.margin>form{grid-column:1/-1}
+.general{max-width:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px 22px}.general h2,.general>.ghost,.general>form{grid-column:1/-1}
+@container (max-width:780px){.pass{grid-template-columns:minmax(0,1fr)}.margin{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}}
+.pass{display:block;padding:18px 0 12px}
+.pass .text{max-width:100ch}
+.notes{display:flex;flex-direction:column;gap:3px;margin-top:10px;max-width:100ch}
+.nt{border-left:3px solid var(--c);border-radius:0 6px 6px 0;transition:background .15s}
+.nh{display:flex;gap:12px;align-items:baseline;width:100%;padding:5px 10px;font-size:14.5px;line-height:1.4;min-height:32px}
+.nh .who{flex:0 0 84px;font-size:12px;font-weight:600;color:var(--c)}
+.nh .gist{flex:1;font-weight:500}
+.nh .chev{color:var(--muted);font-size:12px;transition:transform .15s}
+.nt:hover,.nt.pin{background:color-mix(in srgb,var(--c) 8%,transparent)}
+.nt:hover .chev,.nt.pin .chev{transform:rotate(180deg)}.nt.pin .chev{color:var(--c)}
+.full{display:grid;grid-template-rows:0fr;transition:grid-template-rows .2s ease}
+.full>div{overflow:hidden;padding:0 12px 0 106px}
+.nt:hover .full,.nt.pin .full,.nt:has(.nh:focus-visible) .full{grid-template-rows:1fr}
+.full p{margin:0 0 8px;font:16px/1.6 var(--read)}.full p:first-child{padding-top:2px}
+.nt[data-w=author] .full p{font-style:italic}
+.full .forart{display:inline-block;margin-bottom:8px;font-size:13px}
+.addbtn{align-self:flex-start;padding-left:10px;font-size:13px}
+.notes .add{display:flex;flex-direction:column;gap:6px;padding:6px 0 4px 10px}.notes .add input{padding:7px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);font-size:15px}
+.general{display:block}.general h2{margin-bottom:4px}
+@media(max-width:600px){.nh{flex-wrap:wrap;gap:2px 10px}.nh .who{flex-basis:auto}.full>div{padding-left:12px}}
+@media(prefers-reduced-motion:reduce){.full,.nh .chev{transition:none}}
+.app.focus{grid-template-columns:minmax(0,1fr)}
+:root{--chg:light-dark(#0b6e7f,#5cc6d8)}
+.chg{cursor:help;white-space:normal}
+.chg .ph3{box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--chg) 70%,transparent);border-radius:2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.chg:hover .ph3,.chg.on .ph3,.chg:focus-visible .ph3{background:color-mix(in srgb,var(--chg) 15%,transparent)}
+.clk{display:inline-flex;align-items:center;gap:1px;margin:0 2px 0 2px;vertical-align:.45em;color:var(--chg);font:700 11.5px/1 var(--ui)}
+.tip{position:absolute;z-index:7;width:340px;max-width:calc(100% - 16px);background:var(--bg);border:1px solid var(--chg);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.22);padding:10px 12px 4px;font-size:13.5px;pointer-events:none}
+.tip.pinned{pointer-events:auto}
+.tip h4{margin:0 0 8px;font-size:12.5px;color:var(--chg);font-weight:700}
+.tip ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}.tip li{padding-bottom:8px;border-bottom:1px solid var(--rule)}.tip li:last-child{border:0}
+.tl{display:flex;gap:8px;font-size:12px;color:var(--muted)}.tl b{color:var(--ink)}
+.hview{max-width:100ch}
+.hform{display:flex;flex-direction:column;gap:8px;padding:10px 0 14px}
+.hday{margin-top:14px}.hday h3{margin:0 0 10px;font-size:14px;font-weight:700;padding-bottom:6px;border-bottom:2px solid var(--chg);color:var(--ink)}
+.hlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.hlist li{display:flex;flex-direction:column;gap:3px;padding-left:12px;border-left:2px solid var(--rule)}
+.hk{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--muted);align-items:baseline}.hkind{font-weight:700;color:var(--chg)}.hk .lnk{font-size:12.5px}
+.ba{font:15px/1.5 var(--read)}.ba s{color:var(--muted)}.why{font-size:13px;color:var(--muted)}
+
+/* --- design pass 28.11: warm paper, one width, quiet marks, thin ribbon --- */
+:root{--bg:light-dark(#faf8f3,#17161a);--ink:light-dark(#23211d,#e9e6df);--muted:light-dark(#6b675e,#a19d94);--rule:light-dark(#e6e1d6,#302e33);
+  --side:light-dark(#f2eee5,#1d1c21);--soft:light-dark(#ebe8f3,#26253a);--plate:light-dark(#2b3a6b,#a9b6ea);--chg:light-dark(#0b6e7f,#5cc6d8)}
+.bar{padding:6px 16px;min-height:46px}.bar .btn{min-height:34px;padding:6px 12px;font-size:14px}.btn.line{background:transparent}
+.rib{gap:0;padding:0 12px;min-height:38px;align-items:center;background:var(--side);flex-wrap:nowrap}
+.rtitle{flex:none;font-size:12.5px;font-weight:700;color:var(--muted);padding-right:12px;white-space:nowrap}
+.rg{flex:none;display:flex;align-items:center;gap:4px;padding:0 12px;border-left:1px solid var(--rule);height:26px;white-space:nowrap}
+.rl{font-size:12.5px;color:var(--muted);margin-right:4px}.rg.today .rl{color:var(--plate);font-weight:700}.rg.over .rl{color:var(--over);font-weight:700}
+.mini{min-width:24px;height:20px;padding:0 5px;font-size:11.5px;border-radius:2px;position:relative}
+.mini.here{outline:0}.mini.here::after{content:"";position:absolute;left:3px;right:3px;bottom:-5px;height:2px;border-radius:1px;background:var(--plate)}
+.art{max-width:1060px;margin:0 auto;padding:18px clamp(16px,3vw,40px) 80px}
+.pass .text,.notes,.hview{max-width:none}
+.text{font-size:19px;line-height:1.85}
+.ref{gap:4px 10px;margin-bottom:4px}
+.rel{border:0;padding:0;font-size:12.5px;font-weight:700}.rel.direct{color:var(--plate)}.rel.indirect{color:var(--muted)}
+.src{font-size:13px;color:var(--muted);text-align:left}.src:hover{color:var(--plate)}.src .arr{opacity:0;transition:opacity .15s}.src:hover .arr{opacity:1}
+.sep{font-size:12.5px;color:var(--muted);opacity:.75}
+.flag{font-size:11.5px;font-weight:600;color:var(--muted);border:1px solid var(--rule);border-radius:4px;padding:0 6px;white-space:nowrap}.flag.late{color:var(--s-open);border-color:color-mix(in srgb,var(--s-open) 40%,transparent)}
+.lnk{text-decoration:none;color:var(--plate);font-weight:500}.lnk:hover{text-decoration:underline}
+.dead{border:0;color:var(--muted)}
+.stk .ph2{background:color-mix(in srgb,var(--paper) 38%,transparent);box-shadow:none;padding:1px 2px}
+.stk.s-over .ph2,.stk.s-burn .ph2{background:color-mix(in srgb,var(--paper) 38%,transparent)}
+.stk.on .ph2,.stk:hover .ph2{background:color-mix(in srgb,var(--paper) 70%,transparent)}
+.tag{min-width:19px;height:17px;font-size:11px;vertical-align:.55em}
+.chg .ph3{box-shadow:none;background:color-mix(in srgb,var(--chg) 10%,transparent);padding:1px 2px}
+.chg:hover .ph3,.chg.on .ph3,.chg:focus-visible .ph3{background:color-mix(in srgb,var(--chg) 22%,transparent)}
+.clk{gap:2px;margin:0 2px;padding:1px 4px 1px 3px;border-radius:9px;background:color-mix(in srgb,var(--chg) 14%,transparent);vertical-align:.4em;font-size:11px}
+.clk svg{width:13px;height:13px}
+.nt{border-left-width:2px}.nh{padding:4px 10px}.nh .chev{margin-left:2px}.nh .gist{flex:0 1 auto}
+.pass .addbtn{opacity:0;transition:opacity .15s}.pass:hover .addbtn,.pass .addbtn:focus-visible{opacity:1}
+@media(hover:none){.pass .addbtn{opacity:1}}
+.pass{padding:20px 0 10px}.pass .addbtn{padding-top:2px;padding-bottom:2px;min-height:0}
+.head{margin-bottom:0}
+.general{border-top:1px solid var(--rule)}
+dl.fields,.block{max-width:none}
+.hday h3{border-bottom-width:1px;color:var(--chg)}
+.pyr{display:flex;flex-direction:column;gap:6px;margin:14px 0 4px}
+.tier{display:grid;grid-template-columns:120px minmax(0,1fr);align-items:center;gap:12px}
+.tname{font-size:12.5px;color:var(--muted);text-align:right}
+.trow{display:flex;gap:6px;justify-self:center}
+.need{flex:1;min-width:0;padding:7px 9px 8px;border:1.5px solid color-mix(in srgb,var(--plate) 55%,transparent);border-radius:6px;background:var(--bg);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:baseline}
+.need.prop{border-style:dashed}
+.need.void{background:color-mix(in srgb,var(--over) 10%,var(--bg));border-color:var(--over)}
+.nn{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nv{font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.fill{grid-column:1/-1;height:5px;border-radius:3px;background:var(--rule);overflow:hidden;margin-top:3px}.fill i{display:block;height:100%;background:var(--plate)}.need.void .fill i{background:var(--over)}
+.pyrleg{font-size:12.5px;color:var(--muted);margin:6px 0 0 132px}
+.sec{padding:14px 14px 4px;font-size:14px}.sec.lib{margin-top:10px;border-top:1px solid var(--rule)}
+.top2{padding:8px 14px 2px 20px;font-size:12.5px}
+.item{font-size:14px;padding:6px 10px 6px 18px}
+.legend{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:12px;color:var(--muted);margin:14px;}
+.legend .dot{display:inline-block;margin-left:4px}
+@media(max-width:600px){.tier{grid-template-columns:1fr;gap:2px}.tname{text-align:left}.trow{width:100%!important;flex-wrap:wrap}.need{flex-basis:45%}.pyrleg{margin-left:0}.text{font-size:17.5px}}
+
+/* --- layout 28.11 b: text on the left, card + contents to its right --- */
+.layout{display:grid;grid-template-columns:minmax(0,1100px) minmax(280px,380px);column-gap:36px;justify-content:start;padding:0 clamp(16px,2.5vw,40px)}
+.art{max-width:none;margin:0;padding:18px 0 80px}
+.app.focus .ctx{display:none}.app.focus .layout{grid-template-columns:minmax(0,1100px)}
+.ctx{position:sticky;top:0;align-self:start;max-height:calc(100vh - 92px);overflow-y:auto;padding:18px 2px 24px;display:flex;flex-direction:column;gap:14px}
+.card{border:1px solid var(--rule);border-radius:12px;background:var(--side);padding:14px;display:flex;flex-direction:column;gap:12px}
+.portrait{height:150px;border-radius:8px;background:linear-gradient(160deg,color-mix(in srgb,var(--plate) 22%,var(--side)),color-mix(in srgb,var(--over) 18%,var(--side)));display:flex;flex-direction:column;justify-content:flex-end;padding:10px 12px;position:relative;overflow:hidden}
+.portrait .ini{position:absolute;right:12px;top:-6px;font:600 120px/1 var(--read);color:color-mix(in srgb,var(--ink) 14%,transparent)}
+.portrait .look{position:relative;font:italic 13.5px/1.4 var(--read);color:var(--ink)}
+.ctitle{display:flex;flex-direction:column;gap:1px}.ctitle b{font:600 20px/1.2 var(--read)}.ctitle span{font-size:12.5px;color:var(--muted)}
+.cfacts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:0;font-size:13.5px}.cfacts dt{color:var(--muted)}.cfacts dd{margin:0}
+.mpyr{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;width:100%}
+.mrow{display:flex;gap:3px}.mcell{flex:1;height:8px;border-radius:2px;background:var(--rule);overflow:hidden}.mcell i{display:block;height:100%;background:var(--plate)}.mcell.void i{background:var(--over)}
+.mpyr:hover .mcell i{filter:brightness(1.2)}
+.cstats{display:flex;flex-direction:column;gap:6px}.cstat{display:flex;align-items:center;gap:8px;font-size:13.5px;text-align:left}.cstat:hover{color:var(--plate)}
+.cstat .mini{min-width:22px;height:18px;font-size:11px}.cstat .clk{vertical-align:0;margin:0}
+.clinks{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.clab{font-size:12.5px;color:var(--muted);width:100%}
+.tline{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid var(--rule);display:flex;flex-direction:column;gap:4px;font-size:13px}
+.tline li{display:flex;gap:10px;position:relative}.tline li::before{content:"";position:absolute;left:-19px;top:6px;width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.tline b{font-variant-numeric:tabular-nums;font-weight:600;min-width:34px}.tline li.world{color:var(--plate);font-weight:600}.tline li.world::before{background:var(--plate);width:10px;height:10px;left:-20px;top:5px}
+.tline li.late{color:var(--muted)}.tline li.late::before{background:var(--s-open)}
+.toc h4{margin:0 0 6px;font-size:13px;color:var(--muted);font-weight:600}
+.tgrp{display:flex;flex-direction:column}.tch{font-size:12px;color:var(--muted);margin:8px 0 2px}
+.titem{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:6px;align-items:baseline;width:100%;padding:6px 8px;border-radius:6px;font-size:13.5px;text-align:left;border-left:2px solid transparent}
+.titem:hover{background:var(--soft)}.titem.on{background:var(--soft);border-left-color:var(--plate);font-weight:600}
+.tn{font-size:12px;color:var(--muted)}.tl2 em{font-style:normal;color:var(--muted);font-weight:400}
+.tm{display:flex;gap:4px;align-items:center}.tdot{font-size:11px;font-weight:700;background:var(--paper);color:var(--paper-ink);border-radius:2px;padding:0 4px}.tclk{color:var(--chg);font-size:13px}
+@container (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.ctx{position:static;max-height:none;order:-1;padding-bottom:0}.toc{display:none}.portrait{height:90px}.portrait .ini{font-size:80px}}
+.card{padding:12px;gap:10px}
+.portrait{height:92px;padding:8px 10px}.portrait .ini{font-size:84px;top:-4px}.portrait .look{font-size:12.5px}
+.ctitle b{font-size:18px}
+.cfacts{font-size:13px;gap:2px 10px}
+.mpyr{padding:2px 0}.mcell{height:6px}
+.cstats{flex-direction:row;flex-wrap:wrap;gap:4px 14px}.cstat{font-size:13px}
+.tline{font-size:12.5px;gap:1px}
+.ctx{gap:12px}
+@container (max-width:900px){.ctx{display:none}.layout{grid-template-columns:minmax(0,1fr)}}
+
+/* --- layout 28.11 c: contents | text | card --- */
+.layout{grid-template-columns:210px minmax(0,1000px) minmax(300px,360px);column-gap:32px;justify-content:start;padding:0 32px 0 24px}
+.tocside{position:sticky;top:0;align-self:start;max-height:calc(100vh - 92px);overflow-y:auto;padding:22px 0 24px}
+.tocside .titem{font-size:13px;padding:5px 6px;grid-template-columns:18px minmax(0,1fr) auto}
+.tocside .tl2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ctx{padding:18px 0 24px}
+.card{background:light-dark(#ffffff,#1f1e24);border:1px solid var(--rule);box-shadow:0 1px 2px rgba(0,0,0,.04),0 6px 18px rgba(40,30,10,.06);padding:16px;gap:12px}
+.portrait{height:150px}.portrait .ini{font-size:120px;top:-6px}.portrait .look{font-size:13.5px}
+.ctitle b{font-size:21px}.cfacts{font-size:13.5px;gap:4px 12px}
+.mcell{height:8px}.mpyr{gap:4px;padding:4px 0}
+.cstats{flex-direction:column;gap:6px}.cstat{font-size:13.5px}
+.tline{font-size:13px;gap:3px}
+.app.focus .tocside,.app.focus .ctx{display:none}.app.focus .layout{grid-template-columns:minmax(0,1000px);padding-left:40px}
+@container (max-width:1280px){.layout{grid-template-columns:minmax(0,1fr) minmax(280px,330px);padding:0 24px}.tocside{display:none}.ctx{display:flex}}
+@container (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.ctx,.tocside{display:none}}
+
+/* --- 02.12: без карточки и разделов; стенд --- */
+.layout.solo{grid-template-columns:minmax(0,1fr);padding:0 32px}
+.sdblock{border-top-width:2px}
+.sd{display:flex;flex-direction:column;gap:14px;margin-top:10px}
+.sd-ctl{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border:1px solid var(--rule);border-radius:10px;background:light-dark(#fff,#1f1e24)}
+.sd-grp{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.sd-grp.sliders{gap:10px 28px}
+.sd-lab{font-size:13px;color:var(--muted)}
+.sd-ctl select{padding:7px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);font-size:15px;min-height:38px}
+.sd-ctl .btn{min-height:36px;padding:6px 12px;font-size:14px}.sd-ctl .btn.on{background:var(--soft)}
+.sd-sl{display:flex;flex-direction:column;gap:2px;min-width:200px;font-size:13px;color:var(--muted)}.sd-sl b{color:var(--ink);font-size:15px;margin-left:4px}
+.sd-sl input{width:220px;accent-color:var(--plate)}
+.sd-chk{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+.sd-grid{display:grid;grid-template-columns:minmax(0,1fr) 250px minmax(0,1fr);align-items:stretch}
+.sd-h{display:flex;flex-direction:column;align-items:center;gap:2px;padding:0 0 10px;text-align:center}.sd-h b{font:600 18px/1.2 var(--read)}.sd-h span{font-size:12.5px;color:var(--muted)}
+.sd-h.ax b{font-size:15px}
+.sd-cell{display:flex;align-items:center;justify-content:center;padding:5px 0}
+.sd-cell .trow{justify-self:auto}
+.sd-ax{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:6px 12px;background:linear-gradient(var(--plate),var(--plate)) center/2px 100% no-repeat}
+.sd-tn{align-self:center;font-size:11.5px;color:var(--muted);background:var(--bg);padding:0 6px;position:relative}
+.sd-none{align-self:center;font-size:11.5px;color:var(--muted);background:var(--bg);padding:2px 6px;text-align:center;position:relative}
+.sd-m{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:0 8px;align-items:baseline;padding:4px 8px;border-radius:6px;background:var(--bg);border:1px solid var(--rule);text-align:left;font-size:12.5px}
+.sd-m .mn{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sd-m .mv{font-variant-numeric:tabular-nums}.sd-m .md{font-weight:700;font-variant-numeric:tabular-nums}
+.sd-m .mo,.sd-m .mg{grid-column:1/-1;font-size:11.5px;color:var(--muted)}
+.sd-m.pass{border-color:color-mix(in srgb,var(--plate) 50%,transparent)}.sd-m.pass .md{color:var(--plate)}
+.sd-m.enough{border-color:var(--s-canon);background:color-mix(in srgb,var(--s-canon) 9%,var(--bg))}.sd-m.enough .md,.sd-m.enough .mo{color:var(--s-canon)}
+.sd-m.fail{opacity:.75}.sd-m.fail .md{color:var(--muted)}
+.sd-m.on{box-shadow:0 0 0 2px var(--plate);opacity:1}
+.need .nv.neg{color:var(--over);font-weight:600}.fill.negbar i{background:var(--over)}
+.need.opp{cursor:pointer}.need.opp:hover{border-color:var(--plate)}.need.opp.tgt{box-shadow:0 0 0 2px var(--plate);border-style:solid}
+.vtag{grid-column:1/-1;font-size:11.5px;color:var(--over);font-weight:600}
+.pm{grid-column:1/-1;display:flex;gap:4px;align-items:center;font-size:11.5px;color:var(--muted);margin-top:4px}.pm-b{width:22px;height:22px;border:1px solid var(--rule);border-radius:4px;font-weight:700;display:grid;place-items:center}
+.sd-empty{height:40px}
+.sd-res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:14px;border:1px solid var(--rule);border-radius:10px;background:light-dark(#fff,#1f1e24)}
+.sd-res h4{margin:0 0 6px;font-size:14px}.sd-res p{margin:0 0 4px;font-size:14px}
+.sd-out{font-weight:700}.sd-out.pass{color:var(--plate)}.sd-out.enough{color:var(--s-canon)}.sd-out.fail{color:var(--muted)}
+.sd-note{color:var(--s-open);font-size:13px!important}.sd-muted{color:var(--muted);font-size:13px!important}
+.sd-log{margin:0;padding:0 0 0 18px;font-size:13.5px;display:flex;flex-direction:column;gap:3px;color:var(--muted)}.sd-log li:first-child{color:var(--ink)}
+@container (max-width:1100px){.sd-grid{grid-template-columns:minmax(0,1fr) 200px minmax(0,1fr)}.sd-res{grid-template-columns:1fr}}
+@container (max-width:760px){.sd-grid{grid-template-columns:1fr}.sd-ax{background:none}.sd-h.ax{display:none}}
+.sd-grid{grid-template-columns:minmax(0,1fr) 290px minmax(0,1fr)}
+.sd-ax{gap:3px;padding:4px 10px;justify-content:center}
+.sd-m{grid-template-columns:minmax(0,1fr) auto 30px 58px;gap:0 8px;padding:3px 8px;align-items:center}
+.sd-m .mv{font-size:12.5px;text-align:right}.sd-m .md{text-align:right}
+.sd-m .mt{font-size:11.5px;font-weight:700;text-align:center;border-radius:4px;padding:1px 4px;background:var(--rule);color:var(--muted);white-space:nowrap}
+.sd-m.pass .mt{background:color-mix(in srgb,var(--plate) 14%,transparent);color:var(--plate)}
+.sd-m.enough .mt{background:color-mix(in srgb,var(--s-canon) 18%,transparent);color:var(--s-canon)}
+.sd-tn{font-size:11px;line-height:1.2}
+.sd-cell{padding:4px 0}
+.sd-leg{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 6px;align-items:center;font-size:11.5px!important}.lg{display:inline-block;width:10px;height:10px;border-radius:2px;border:1px solid var(--rule)}.lg.enough{background:color-mix(in srgb,var(--s-canon) 30%,var(--bg));border-color:var(--s-canon)}.lg.pass{border-color:var(--plate)}.lg.fail{opacity:.6}
+.sd-grid{grid-template-columns:minmax(0,1fr) 300px minmax(0,1fr)}
+.sd-ax{padding:6px 8px;gap:4px}
+.sd-gr{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;padding:6px 8px;border-radius:8px;border:1.5px solid var(--c);background:color-mix(in srgb,var(--c) 12%,var(--bg))}
+.sd-gr.win{--c:var(--s-canon)}.sd-gr.lose{--c:var(--over)}
+.sd-gr .gl{text-align:left}.sd-gr .gr{text-align:right}.sd-gr .gc{text-align:center;padding:2px 8px;border-radius:6px;background:var(--c);color:#fff;min-width:74px}
+.sd-gr b{display:block;font-size:20px;line-height:1.1;font-variant-numeric:tabular-nums}.sd-gr .gc b{font-size:16px}
+.sd-gr span{display:block;font-size:11px;color:var(--muted);white-space:nowrap}.sd-gr .gc span{color:#fff;opacity:.9}
+.axkey{display:flex;justify-content:space-between;gap:8px;width:100%;font-size:11.5px;color:var(--muted)}
+.lg.win{background:color-mix(in srgb,var(--s-canon) 40%,var(--bg));border-color:var(--s-canon)}.lg.lose{background:color-mix(in srgb,var(--over) 40%,var(--bg));border-color:var(--over)}
+.sd-tn{font-size:11.5px;font-weight:600}
+.sd-grid{grid-template-columns:120px minmax(0,1fr) 300px minmax(0,1fr)}
+.sd-tier{display:flex;align-items:center;font-size:14.5px;font-weight:600;color:var(--muted);padding-right:8px}
+.sd-none{font-size:20px;line-height:1;padding:6px 10px;color:var(--muted)}
+.sd .need.sdc{--c:light-dark(#2f4483,#3a4f97);background:var(--c);border:1.5px solid var(--c);color:#fff;padding:9px 10px;align-items:center}
+.sd .need.sdc.neg{--c:light-dark(#a3302b,#a8352f)}
+.sd .need.sdc.void{--c:light-dark(#6e1717,#7a1d1d)}
+.sd .need.sdc.prop{border-style:dashed;border-color:rgba(255,255,255,.65);outline:1.5px solid var(--c);outline-offset:-1px}
+.sd .need.sdc .nn{color:#fff;font-size:13.5px}
+.sd .need.sdc .nv{color:#fff;font-weight:700;font-size:13px;background:rgba(0,0,0,.28);border-radius:4px;padding:1px 7px;white-space:nowrap}
+.sd .need.sdc.opp.tgt{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.sd .need.sdc.opp:hover{filter:brightness(1.12)}
+.sd .vtag{grid-column:1/-1;justify-self:start;margin-top:4px;background:#ffd84a;color:#3a2f0b;border-radius:3px;padding:0 5px;font-size:11.5px}
+.sd .pm{color:rgba(255,255,255,.85)}.sd .pm-b{border-color:rgba(255,255,255,.6);color:#fff}
+@container (max-width:1100px){.sd-grid{grid-template-columns:90px minmax(0,1fr) 220px minmax(0,1fr)}}
+@container (max-width:760px){.sd-grid{grid-template-columns:1fr}.sd-tier{padding-top:10px}}
+.sd .need.sdc{grid-template-columns:minmax(0,1fr);gap:4px;padding:7px 10px}
+.sd .need.sdc .nn{white-space:normal;overflow:visible;line-height:1.2}
+.sd .need.sdc .nv{justify-self:start}
+.sd .need.sdc .nn{hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+.sd .need.sdc2{--c:light-dark(#2f4483,#5068bd);position:relative;display:block;padding:0;border:1.5px dashed var(--c);border-radius:6px;background:transparent;color:var(--ink);overflow:hidden;grid-template-columns:none;outline:0}
+.sd .need.sdc2.neg{--c:light-dark(#a3302b,#c0453e)}.sd .need.sdc2.void{--c:light-dark(#6e1717,#962a2a)}
+.sd .need.sdc2.sd-full{border-style:solid}
+.sdc2 .lay{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:7px 10px}
+.sdc2 .fillw{position:absolute;inset:0;background:var(--c);clip-path:inset(0 calc(100% - var(--p)) 0 0);pointer-events:none}
+.sdc2 .nn{font-size:13.5px;font-weight:600;color:var(--ink);line-height:1.2;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+.sdc2 .nv{font-weight:700;font-size:13px;padding:1px 7px;border-radius:4px;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--ink);white-space:nowrap}
+.sdc2 .fillw .nn,.sdc2 .fillw .pmark{color:#fff}.sdc2 .fillw .nv{background:rgba(0,0,0,.28);color:#fff}
+.sdc2 .pmark{color:var(--muted);font-weight:400}
+.sdc2 .vtag{margin-top:0}
+.sdc2 .pm{color:var(--muted);margin-top:2px}.sdc2 .fillw .pm{color:rgba(255,255,255,.85)}.sdc2 .pm-b{border-color:var(--rule);color:var(--ink)}.sdc2 .fillw .pm-b{border-color:rgba(255,255,255,.6);color:#fff}
+.sd .need.sdc2.opp{cursor:pointer}.sd .need.sdc2.opp:hover{box-shadow:0 0 0 1px var(--c)}
+.sd .need.sdc2.tgt{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.sdc2 .lay{width:100%;box-sizing:border-box;margin:0;text-align:left;font-family:var(--ui)}
+.sdc2 .fillw{display:block;text-align:left}
+.sdc2 .pm{flex-wrap:wrap;row-gap:4px}
+.sdc2 .nn{max-width:100%}
+.sdc2 .nn{white-space:normal;overflow:visible;text-overflow:clip}
+.sd-gr{cursor:pointer}.sd-gr.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.sd-sub{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 8px;font-size:11px;color:var(--muted);padding:2px 4px 4px;position:relative;background:var(--bg);border-radius:6px}
+.sd-sub .ok{color:var(--s-canon);font-weight:700}.sd-sub .a1{color:var(--s-open)}.sd-sub .dd.neg{color:var(--over);font-weight:600}
+.sd-sub.solo{align-self:center}
+.sd-ax{background:linear-gradient(color-mix(in srgb,var(--plate) 45%,transparent),color-mix(in srgb,var(--plate) 45%,transparent)) center/1px 100% no-repeat;padding:2px 0;gap:0;justify-content:center}
+.ax-row{display:grid;grid-template-columns:minmax(0,1fr) 46px minmax(0,1fr);align-items:baseline;row-gap:2px;padding:3px 0;cursor:pointer;font-variant-numeric:tabular-nums;border-radius:0}
+.ax-row.none{cursor:default}
+.ax-l{text-align:right;padding-right:6px}.ax-r{text-align:left;padding-left:6px}.ax-c{text-align:center}
+.ax-l b,.ax-r b{font-size:17px;font-weight:600;line-height:1.15;color:var(--ink)}
+.ax-l>span,.ax-r>span{font-size:11px;color:var(--muted);margin:0 5px}
+.ax-c b{display:inline-block;background:var(--bg);padding:0 3px;font-size:13.5px;font-weight:700;line-height:1.3}
+.ax-row.win .ax-c b{color:var(--s-canon)}.ax-row.lose .ax-c b{color:var(--over)}
+.ax-s{display:flex;flex-direction:column;gap:0;font-size:11px;line-height:1.4;color:var(--muted)}
+.ax-l.ax-s{align-items:flex-end}.ax-r.ax-s{align-items:flex-start}
+.ax-s>span{margin:0}
+.ax-s .ok{color:var(--s-canon);font-weight:600}.ax-s .a1{color:var(--s-open)}.ax-s .dd.neg{color:var(--over)}
+.ax-row:hover .ax-l b,.ax-row:hover .ax-r b{color:var(--plate)}
+.ax-row.on .ax-l b,.ax-row.on .ax-r b,.ax-row.on .ax-c b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.ax-dash{display:inline-block;background:var(--bg);padding:0 3px;color:var(--muted)}
+.sd-leg .lw{color:var(--s-canon);font-weight:600}.sd-leg .ll{color:var(--over);font-weight:600}
+.axkey{display:grid!important;grid-template-columns:minmax(0,1fr) 46px minmax(0,1fr);font-size:11.5px;color:var(--muted)}
+.axkey span:first-child{text-align:right;padding-right:6px}.axkey span:nth-child(2){text-align:center}.axkey span:last-child{text-align:left;padding-left:6px}
+.ax-row{padding:5px 0}
+.ax-c b{white-space:nowrap}
+.ax-det{grid-column:1/-1;text-align:center;font-size:11.5px;color:var(--muted);padding-top:3px;line-height:1.35}
+.ax-det span{background:var(--bg);padding:0 4px}.ax-det i{font-style:normal;color:var(--s-open)}
+.sd-tier{flex-direction:column;align-items:flex-start;justify-content:center;gap:1px}
+.tdd{font-size:12.5px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}.tdd.neg{color:var(--over)}
+.sd-h.tierh{align-items:flex-start;text-align:left;justify-content:flex-end}.sd-h.tierh span{font-size:11.5px;color:var(--muted)}
+/* --- 04.12: карты персонажа и выдвижная панель тем --- */
+.deck{margin:2px 0 30px}
+.dk-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;margin:0 0 14px}
+.dk-head h3{margin:0;font-size:14px;font-weight:700;color:var(--plate)}.dk-head span{font-size:12.5px;color:var(--muted)}
+.dk-lead{display:grid;grid-template-columns:190px minmax(0,1fr);gap:22px;align-items:start;margin-bottom:24px;max-width:780px}
+.dk-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 14px}
+.dk-card{display:flex;flex-direction:column;gap:7px}
+.dk-img{position:relative;aspect-ratio:2/3;border-radius:10px;overflow:hidden;border:1px solid var(--rule);background:var(--side);display:grid;place-items:center;padding:0;width:100%}
+button.dk-img{cursor:zoom-in}button.dk-img:hover{border-color:var(--plate)}
+.dk-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dk-img.empty{background:transparent;border:1.5px dashed var(--rule)}
+.dk-ini{font:600 72px/1 var(--read);color:color-mix(in srgb,var(--ink) 18%,transparent)}.dk-big{font:600 30px/1 var(--read);color:var(--muted)}
+.dk-n{position:absolute;left:6px;top:6px;z-index:1;font:700 11.5px/1 var(--ui);background:var(--bg);color:var(--muted);border-radius:4px;padding:3px 6px}
+.dk-t b{display:block;font:600 16px/1.2 var(--read)}.dk-t span{display:block;font-size:12px;color:var(--muted);margin-top:1px}
+.dk-lead .dk-t b{font-size:24px}
+.dk-d{margin:0;font:14px/1.5 var(--read)}.dk-d.mut{color:var(--muted)}
+.dk-lead ul{margin:8px 0 0;padding-left:18px;font:15.5px/1.55 var(--read);display:flex;flex-direction:column;gap:3px}
+.zoom{max-height:calc(100vh - 40px);max-width:min(560px,100%);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+@media(max-width:600px){.dk-lead{grid-template-columns:120px minmax(0,1fr);gap:14px}.dk-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#sideBtn,#sideClose{display:none}
+@media(min-width:1001px){
+ .app,.app.focus{grid-template-columns:minmax(0,1fr);grid-template-areas:"bar" "rib" "read" "tabs";position:relative}
+ .side{position:absolute;top:0;right:0;bottom:0;width:300px;z-index:15;border-left:1px solid var(--rule);transform:translateX(100%);visibility:hidden;transition:transform .2s ease,visibility .2s}
+ .app.sideopen .side{transform:none;visibility:visible;box-shadow:-10px 0 30px rgba(0,0,0,.18)}
+ .app.focus .side{display:flex}
+ #sideBtn,#sideClose{display:inline-flex}
+}
+@media(prefers-reduced-motion:reduce){.side{transition:none}}
+</style>
+</head>
+<body>
+<div class="app" id="app" data-view="read">
+  <header class="bar"><b>Конспект-вики</b><span class="crumb" id="crumb"></span><button class="ghost" id="sideBtn" type="button" aria-expanded="false">Темы и книги</button><button class="ghost" id="focusBtn" type="button">Только текст</button><button class="btn line" id="newArt" type="button">+ статья</button></header>
+  <div class="rib" id="rib" aria-label="Лента стикеров по срокам"></div>
+  <main class="pane read" aria-label="Конспект"><div class="pb" id="readPane"></div></main>
+  <nav class="pane side" aria-label="Темы"><div class="ph"><b>Темы и книги</b><button class="ghost" id="sideClose" type="button" aria-label="Скрыть панель">✕</button></div><div class="pb">
+    <input class="search" id="search" type="search" placeholder="Статья, книга, автор или код" aria-label="Поиск по темам">
+    <div id="tree"></div>
+    <details class="rules"><summary>Как называть, чтобы не путаться</summary><ol>
+      <li>Адрес статьи — раздел-тема-номер (ЭКО-01-02). Не меняется никогда.</li>
+      <li>Название — один предмет, именительный падеж, без дат.</li>
+      <li>Тёзкам — уточнение в скобках: «Пивовар (ремесло)».</li>
+      <li>Тип — что это; тема — где лежит.</li>
+      <li>Прочие имена — в «Другие имена»: поиск их найдёт, дубль не создастся.</li>
+    </ol></details></div></nav>
+  <nav class="tabs" id="tabs" aria-label="Области"></nav>
+</div>
+<div id="modalRoot"></div>
+<script>
+{
+const TYPES={person:"Персонаж",place:"Место",idea:"Понятие",craft:"Ремесло",law:"Закон",price:"Цена",event:"Событие"};
+const STATUS={canon:["канон","--s-canon"],prop:["предложение","--s-prop"],open:["открыто","--s-open"]};
+const VOICES={author:"Автор",claude:"Claude",talk:"Обсуждение",me:"Ярослав"};
+const WORLD=1683;
+const SECS=[["ЛЮД","Люди"],["ЭКО","Экономика"],["МЕС","Места"]];
+const TOPICS=[["ЛЮД-01","Авторы источников"],["ЛЮД-02","Ремёсла и занятия"],["ЛЮД-03","Персонажи игры"],["ЭКО-01","Обмен и разделение труда"],["ЭКО-02","Теория игр"],["МЕС-01","Город Блэкмур"]];
+
+/* Библиотека: каждая книга и каждый документ — со своими главами; отрывок хранится один раз */
+const BOOKS={
+ dossier:{title:"Досье Дианы v0.1",author:"ANTINA",kind:"документ проекта",chapters:[["§ 2.1 Инстинкт",["dd-1"]],["§ 2.2 Пустота — замкнутый круг",["dd-2"]],["§ 2.3 Страсть",["dd-3"]]]},
+ archive:{title:"Прежнее досье Дианы",author:"ANTINA",kind:"архив, не канон",chapters:[["Портрет на старте",["arch-1"]]]},
+ smith:{title:"Богатство народов",author:"Адам Смит",authorArt:"ЛЮД-01-01",year:1776,kind:"книга",note:"Отрывки — перевод Claude с английского оригинала.",chapters:[["Книга I, глава II. О причине, которая вызывает разделение труда",["smith-1","smith-2","smith-3","smith-4","smith-5"]]]},
+ burton:{title:"Анатомия меланхолии",author:"Роберт Бёртон",year:1621,kind:"книга",chapters:[["О любовной меланхолии · место не сверено",["burton-1"]]]},
+ schiller:{title:"Перчатка",author:"Фридрих Шиллер",year:1797,kind:"баллада",chapters:[["Баллада",["schiller-1"]]]},
+ campbell:{title:"Богини",author:"Джозеф Кэмпбелл",year:2013,kind:"книга",note:"Книга не загружена: вместо цитат — пересказы Claude, страницы не сверены.",chapters:[["Об Артемиде",["camp-1"]],["О Великой Богине",["camp-2"]],["О луне",["camp-3"]]]}
+};
+const PASS={
+ "dd-1":{text:"Диана испытывает подсознательную потребность в доказательствах собственной значимости. Когда кто-то защищает её, одаривает или жертвует чем-либо ради неё, она ощущает подтверждение своей ценности. Однако её скрытая сущность, Ламия, воспринимает любую жертву как свидетельство власти над другим человеком.",
+  notes:[["me","Ламия пожирает Диану и одновременно даёт ей много сил и целеустремлённости."],["claude","Карта этой потребности — «Тисия», от греческого θυσία — «жертва, жертвоприношение»."]]},
+ "dd-2":{text:"Пустота — самая важная потребность Дианы, хотя сама Диана этого не осознаёт. Отец всему её обучил; ресурсов у неё столько, сколько у других нет и близко. Но ресурсы закрывают нижние ступени, а Пустоту ими не закрыть. Отсюда кризис самодостаточности и идентичности. Диана требует всецелой жертвы ради себя — того же от неё самой требует её Пустота.",
+  notes:[["me","Истинный кризис идентичности и самодостаточности — стать собой, а не Ламией."],["claude","◇ Рифма: Луна светит отражённым светом — и Ламия «светится» чужими жертвами; своего света у Дианы пока нет."]]},
+ "dd-3":{text:"Диана испытывает влечение к мужчинам, превосходящим её по одной или нескольким ступеням пирамиды потребностей. Предмет её Страсти — именно превосходство мужчины над ней, а не его способность удовлетворять её потребности. Чем она голоднее, тем ниже она сама и тем больше мужчин кажутся ей выше: Голод делает её неразборчивой. Присутствие такого мужчины даёт ей силу — она черпает её из его превосходства; но тот же мужчина получает преимущество при воздействии на неё, даже если он на стороне противника.",
+  notes:[["me","Кохут, идеализация: причастность к силе того, кем восхищаешься. Диане мало быть рядом с сильным мужчиной — она хочет ощущать его силу как свою. Луна хочет обладать светом Солнца."],["me","Контингентная самооценка: жертва обычного мужчины приятна, жертва превосходящего — упоительна. Но отдав всё, он теряет часть своей ценности, и его преданность перестаёт подтверждать её исключительность."],["claude","◇ Рифма: переход Дианы к мужчине противника — триангуляция по Боуэну: напряжение между игроком и соперником перераспределяется через третью — Диану.","ЛЮД-03-01"]]},
+ "arch-1":{text:"Диана — умная, способная девушка из обеспеченной семьи, дочь пивного предпринимателя без дворянского титула. В 12–16 лет она путешествовала с отцом по Италии и другим странам Европы, знакомилась с ресторанным и торговым делом. Его внимание давало ей ощущение собственной важности, но не устраняло внутреннюю пустоту.",
+  notes:[["claude","Расходится с новым досье: тогда пустота — нехватка радости, теперь — неосознанная главная потребность. Происхождение открыто: гречанка или англичанка."]]},
+ "smith-1":{text:"Разделение труда, от которого столько выгод, вовсе не плод чьей-то мудрости, которая предвидела бы и замышляла то всеобщее богатство, к которому оно ведёт. Это необходимое, хотя очень медленное и постепенное следствие одной склонности человеческой природы, которая вовсе не имеет в виду такой широкой пользы: склонности торговать, менять и обменивать одну вещь на другую.",
+  notes:[["author","Разделение труда — не плод мудрости, а следствие склонности к обмену."],["me","По-моему, всё это теория игр. Обмен сводится к наживе: каждый торговец ищет свою выгоду и не видит общей, большей выгоды."],["claude","Книга вышла в 1776 году, почти через сто лет после 1683-го: для Блэкмура Смит хорош как объяснение механизмов, но не как источник цен эпохи.","ЛЮД-01-01"]]},
+ "smith-2":{text:"Есть ли эта склонность одно из изначальных начал человеческой природы, которым нельзя дать дальнейшего объяснения, или, что кажется вероятнее, она неизбежное следствие способностей разума и речи, исследовать здесь не наша задача. Она свойственна всем людям и не встречается ни у какой другой породы животных, которым, по-видимому, неизвестен ни этот, ни какой-либо иной род договоров.",
+  notes:[["claude","Обезьян можно научить меняться жетонами с человеком (Чен и Сантос, 2006), но между собой они не торгуют. Томаселло объясняет разницу умением людей договариваться о совместной цели."]]},
+ "smith-3":{text:"Две борзые, гоня одного зайца, порой выглядят так, будто действуют сообща. Каждая гонит его к товарке или старается перехватить, когда товарка гонит его к ней. Но это не следствие договора, а лишь случайное совпадение их страстей в одном предмете в одно время.",
+  notes:[["claude","Пример с борзыми — задача, которую теория игр называет «охотой на оленя» (Руссо, 1755): совместная добыча больше, но требует договора и доверия."],["talk","Экономика держится не на жадности, а на доверии: что обмен состоится и что твоё останется твоим."]]},
+ "smith-4":{text:"Человек же почти всегда нуждается в помощи ближних, и напрасно ждал бы её только от их доброты. Он скорее добьётся своего, если обратится к их себялюбию и покажет, что им самим выгодно сделать то, о чём он просит. Не от благожелательности мясника, пивовара или булочника ждём мы своего обеда, а от их заботы о собственной выгоде.",
+  notes:[["author","Обед нам даёт не доброта ремесленника, а его забота о своей выгоде."],["claude","Для Блэкмура пивовар удобен: его товар нужен каждый день, значит у пивной ровный доход, постоянные гости и много слухов.","ЛЮД-02-01"],["claude","В прежнем досье отец Дианы — пивной предприниматель: смитовский [[Пивовар]] стоит у неё за спиной. Смит описывает обмен через выгоду — и «Сделка» Дианы тоже обмен: цель отдаёт ресурс и получает то, чего ей не хватало, только теряет больше.","ЛЮД-03-01"]]},
+ "smith-5":{text:"Мы взываем не к их человеколюбию, а к их себялюбию и говорим им не о наших нуждах, а об их выгоде. Никто, кроме нищего, не желает зависеть главным образом от благожелательности сограждан.",
+  notes:[["claude","Нищий у Смита — единственный, кто живёт чужой добротой. Для [[Порт Блэкмур|Блэкмура]] это вопрос: кто в слободе подаёт и кому.","ЛЮД-02-01"]]},
+ "burton-1":{para:true,text:"Бёртон пересказывает античную историю: юноша-философ женится на прекрасной незнакомке, а на свадьбе мудрец разоблачает её — это ламия, которая заманивает юношей, чтобы пожрать их.",
+  notes:[["claude","◇ Образованный англичанин 1683 года мог знать ламию по Бёртону. Книга старше Блэкмура — для мира годится."]]},
+ "schiller-1":{para:true,text:"Дама бросает перчатку на арену ко львам и просит рыцаря достать её, чтобы он доказал свою любовь. Рыцарь достаёт перчатку — и бросает её даме в лицо.",
+  notes:[["claude","◇ Рифма к «Провокации» Ламии: Диана не ждёт сильного обидчика для своего защитника — она его создаёт.","ЛЮД-03-01"]]},
+ "camp-1":{para:true,text:"Римская Диана — это греческая Артемида: дева-охотница, хозяйка диких зверей и луны. Она не принадлежит ни одному мужчине. Актеон, подсмотревший её купание, превращается в оленя и гибнет от собственных псов.",
+  notes:[["claude","◇ Имя Дианы — от этой богини (досье § 1). Рифма к «Тисии»: кто посягнул на Диану, сам становится жертвой — θυσία.","ЛЮД-03-01"]]},
+ "camp-2":{para:true,text:"Великая Богиня древних культур одновременно даёт жизнь и забирает её: мать и пожирательница в одном лице. Эти две стороны не разделить — это одна и та же сила.",
+  notes:[["claude","◇ Это твоя формулировка Ламии: пожирает Диану и даёт ей силу. У Кэмпбелла двойственность — не болезнь, а природа силы; отсюда понятно, почему сытая Ламия — не исцеление.","ЛЮД-03-01"]]},
+ "camp-3":{para:true,text:"Луна каждый месяц умирает и рождается снова: сбрасывает тень, как змея сбрасывает кожу. Поэтому лунные богини связаны и со смертью, и с обновлением.",
+  notes:[["claude","◇ Лунные ступени 7 / 14 / 21 / 28 у «Тисии» и Голода уже есть. Кэмпбелл даёт им смысл: Голод — то убывающая, то растущая луна.","ЛЮД-03-01"]]}
+};
+for(const[id,b]of Object.entries(BOOKS)){b.id=id;for(const[ch,ids]of b.chapters)for(const pid of ids){PASS[pid].book=id;PASS[pid].ch=ch}}
+
+const ARTS=[
+ {code:"ЛЮД-03-01",type:"person",title:"Диана",spec:"",aliases:["Diana"],status:"prop",
+  refs:[["dd-2","прямо"],["dd-1","прямо"],["dd-3","прямо"],["arch-1","прямо"],["smith-4","косвенно"],["burton-1","косвенно"],["schiller-1","косвенно"],["camp-1","косвенно"],["camp-2","косвенно"],["camp-3","косвенно"]],general:[],
+  fields:[["Архетип","Мангера; Лидер на пути Предпринимателя (ранняя или поздняя — отложено)"],["Образ","Луна: светит отражённым светом; кризис самодостаточности"],["Пассивки","Образованная, Женщина, Ламия"],["Пустота","самая важная потребность, Диана её не осознаёт: ей крайне важно ощущать жертвенность, на которую идут ради неё. Это и есть Ламия — пожирает Диану и даёт ей силу. В бою — Голод"],["Внешность","средиземноморская, тёмные кудри, тяжёлый взгляд"],["Происхождение","открыто: гречанка или англичанка"],["Рядом","отец, Дерек, Антина — из архива, не проверено"]],
+  blocks:[{title:"МЕХ:ККИ · карты",fields:[["Скилл","«Сделка» — обмен: бьёт по ступени пирамиды цели; атака = Голод (один раз) + пороки ступени, защита = сумма «есть» ступени; Голод падает на разницу; цель отдаёт свой ресурс, а задетые потребности у неё закрываются"],["Техкарта","«Тисия» (Инстинкт): упреждающий удар, 2 заряда за матч"],["Вторая техкарта","«Страсть»: копирует мужчину, который её превосходит; отражение у карты «Диана» убрано"],["Голод","7/7 на старте; маятник — голодная в атаке, сытая в защите"],["Эстима","личный капитал; игроку всегда ¼"]]},
+   {title:"МЕХ:ККИ · Страсть (техкарта, в работе)",fields:[["Кого выбрать","в свой ход — мужчину, который превосходит Диану хотя бы на одной ступени"],["Превосходство","простая разница со знаком: его ступень минус её, оба с текущим Голодом. У Дианы Узы −6, у него −5 — он её превосходит"],["Что берёт Диана","его пассивки и один скилл на выбор; «Сделка» остаётся при ней"],["Что получает он","её Голод: минус ко всем потребностям и плюс к атаке, всегда равные её текущему Голоду; без Ламии, без утоления, без +1"],["Зачем ему минус","цена — стеклянная пушка; ключ к возвращению Дианы; живая связь: она поела — ему легче"],["Сколько длится","пока он её превосходит. Её Голод в сравнении сокращается, поэтому гасят Страсть чужие удары по нему — кумир пал; ещё — если он выбыл или стал Жертвой"],["Мужчина противника","Диана уходит к противнику, и он ею управляет; одолеешь этого мужчину — Жертва ради Дианы, она возвращается; не одолел — остаётся у противника до конца раунда"],["Деньги","стороне, на которой Диана стоит в конце раунда"],["Не решено","цена, очко действия, сколько раз за матч; формула атаки обычных персонажей"]]},
+   {title:"МЕХ:ККИ · пирамида (есть/норма)",table:{head:["Ступень","Потребность","Число","Кто"],rows:[["Предел","Пустота (Голод)","7/7","автор"],["","Самопревосхождение","2/6","автор"],["","Миссия","1/5","◇"],["Воплощение","Идентичность","1/3","автор"],["","Творчество","2/4","◇"],["Вес","Статус","0,5/4","автор"],["","Соперничество","1/3","◇"],["Узы","Принадлежность","1/3","◇"],["Опора","Безопасность","4/4","◇"],["","Контроль","2/3","◇"],["Тело и влечение","Страсть","3/3","автор"],["","Инстинкт","2/3","◇"]]}}],
+  where:[],links:["ЛЮД-02-01","МЕС-01-01"]},
+ {code:"ЛЮД-01-01",type:"person",title:"Адам Смит",spec:"",aliases:["Смит","Adam Smith"],status:"canon",refs:[["smith-1","прямо"]],general:[],
+  fields:[["Годы жизни","1723–1790"],["Откуда","Керколди, Шотландия"],["Главная книга","«Богатство народов», 1776"],["Для Блэкмура","механизмы — да, цены эпохи — нет"]],where:[],links:["ЭКО-01-01","ЭКО-01-02"]},
+ {code:"ЛЮД-01-02",type:"person",title:"Селия Файнс",spec:"",aliases:["Файнс","Celia Fiennes"],status:"open",refs:[],
+  general:[["claude","Ездила по Англии верхом примерно с 1684 по 1703 год и записывала дороги, города, промыслы и цены. Для нас важнее всего большое путешествие 1698 года на север, к Ньюкаслу и Карлайлу: это ближе всего к месту и времени Блэкмура."]],
+  fields:[["Годы жизни","1662–1741"],["Поездки","верхом по Англии, около 1684–1703"],["Север","большое путешествие 1698 года"]],where:["Дневники ещё не внесены в библиотеку"],links:["ЛЮД-01-01","МЕС-01-01"]},
+ {code:"ЛЮД-02-01",type:"craft",title:"Пивовар",spec:"ремесло",aliases:["пивоварня","brewer"],status:"prop",refs:[["smith-4","прямо"],["smith-5","прямо"]],general:[],
+  fields:[["Что делает","варит пиво и эль"],["В XVII веке","повседневный напиток, пивоварня — частая мастерская"],["В Блэкмуре","2 пивные на главной улице"],["Цены","не найдены — см. стикер #2"]],where:["Карта слободы Блэкмура"],links:["ЭКО-01-02","МЕС-01-01","ЛЮД-03-01"]},
+ {code:"ЭКО-01-01",type:"idea",title:"Разделение труда",spec:"",aliases:["division of labour"],status:"canon",refs:[["smith-1","прямо"]],general:[],
+  fields:[["Суть","работа делится на мелкие операции, и выработка растёт"],["У Смита","гл. I — булавки; гл. II — причина; гл. III — предел: размер рынка"]],where:[],links:["ЭКО-01-02","ЛЮД-01-01"]},
+ {code:"ЭКО-01-02",type:"idea",title:"Склонность к обмену",spec:"",aliases:["обмен","склонность торговать"],status:"open",refs:[["smith-2","прямо"]],general:[],
+  fields:[["Суть","человек меняется и торгует, животные — нет"],["Открытый вопрос","от природы это или от разума и речи"]],where:[],links:["ЭКО-01-01","ЭКО-02-01"]},
+ {code:"ЭКО-02-01",type:"idea",title:"Охота на оленя",spec:"",aliases:["stag hunt","борзые"],status:"prop",refs:[["smith-3","прямо"]],general:[],
+  fields:[["Автор задачи","Руссо, 1755"],["Суть","вместе добыча больше, но нужен договор и доверие"]],where:[],links:["ЭКО-01-02"]},
+ {code:"МЕС-01-01",type:"place",title:"Порт Блэкмур",spec:"",aliases:["Блэкмур","Blackmoor"],status:"prop",refs:[],
+  general:[["claude","Пивные, рынок и порт — места, где сделки из конспекта видны в деле. Сюда стекаются ссылки из статей вроде [[Пивовар]]."]],
+  fields:[["Год","1683"],["Где","север Англии у шотландской границы"],["Жители","около 2000 на старте"]],where:["Мир игры: опирается на документы ANTINA, а не на книги"],links:["ЛЮД-02-01","ЛЮД-01-02"]}
+];
+/* Карты персонажа (прототип портфолио, 04.12): 0 — сам персонаж, 1–2 — техкарты, дальше — карты потребностей */
+const DECK={
+ "ЛЮД-03-01":{lead:{n:0,title:"Диана",sub:"карта на сцене · арта пока нет",text:["Мангера; Лидер на пути Предпринимателя","Пассивки: Образованная, Женщина, Ламия","Скилл «Сделка» — обмен: бьёт по ступени пирамиды цели, цель отдаёт свой ресурс","Голод 7/7: голодная в атаке, сытая в защите","Луна: светит отражённым светом; кризис самодостаточности"]},
+  cards:[{n:1,title:"Тисия",sub:"Инстинкт · техкарта",img:"img/tisia.jpg",text:"Упреждающий удар: если Диану атакуют при Голоде от 7/7, она бьёт первой. 2 заряда за матч, бесплатно. Голод 7 / 14 / 21 / 28 — порез, глубокий порез, покушение, убийство; Накал растёт на то же число."},
+   {n:2,title:"Орексис",sub:"Страсть · техкарта",img:"img/oreksis.jpg",text:"Выбери мужчину, который превосходит Диану хотя бы на одной ступени. Она берёт его пассивки и один скилл, он получает её Голод: минус ко всем потребностям и плюс к атаке. Гаснет от чужих ударов по нему. Мужчина противника — Диана уходит к нему."},
+   {n:3,title:"Дерек",sub:"Безопасность · персонаж",img:"img/derek.jpg",text:"Бондарь из гильдии, парень Дианы. Теги: Её избранник, Видный, Работяга. «Подставить плечо»: при розыгрыше выбери подопечного, сменить — за очко действия. Удар по подопечному принимает Опора Дерека; удар сильнее — Дерек выбывает, это Жертва, до подопечного не доходит. Защищает Диану — его ступени получают баф. Ревность: «Сделка» Дианы рядом взяла «достаточно» — Дереку минус на все ступени (половина разницы удара) до конца раунда; съел больше половины двух ступеней — он вызывает её цель на дуэль."},
+   ...[4,5,6,7,8,9,10,11,12].map(n=>({n}))]}
+};
+const HIST={
+ "ЛЮД-03-01":[["2026-11-22","Создано","","Досье собирается заново","Прежние страницы в Notion утрачены"],
+  ["2026-11-26","Пометка","—","Пустота — замкнутый круг: главная, неосознанная потребность","Мысль автора, § 2.2","dd-2","Пустота — самая важная потребность Дианы"],
+  ["2026-11-26","Переименовано","«Инстинкт»","«Тисия»","От греческого θυσία — «жертва»","ЛЮД-03-01/f:Техкарта","«Тисия»"],
+  ["2026-11-26","Изменено","Пустота: красная — дебафает всё, оранжевая — бафает","Голод 7/7 — маятник: голодная в атаке, сытая в защите","Голод — основа механики Дианы, § 3.4а","ЛЮД-03-01/f:Голод","7/7 на старте"],
+  ["2026-11-27","Изменено","«Тисия» удваивает Эстиму и бафает «Сделку»","«Тисия» — упреждающий удар, 2 заряда","Прежняя дублировала Ламию","ЛЮД-03-01/f:Техкарта","«Тисия»"],
+  ["2026-11-27","Изменено","¼ — при низкой Лояльности","¼ — всегда, при любой Лояльности","Диана выигрывает раунд, отнимая у соперника","ЛЮД-03-01/f:Эстима","игроку всегда ¼"],
+  ["2026-11-28","Исправлено","«Сделка» бьёт по потребности, а не по доброте","«Сделка» — обмен по уязвимой потребности цели","Ошибка в сводке Claude","ЛЮД-03-01/f:Скилл","«Сделка» — обмен"],
+  ["2026-11-28","Исправлено","Пустота — неосознанная, ресурсами не закрывается","Пустота — потребность ощущать жертвенность ради неё; это Ламия","Сводка расходилась с досье § 2.2","ЛЮД-03-01/f:Пустота","самая важная потребность"],
+  ["2026-11-28","Убрано","Поле «Не: Куртизанка»","—","Поле описывало, кем она не является"],
+  ["2026-11-28","Отрывки","—","Кэмпбелл, «Богини»: 3 пересказа","Образ Дианы-Артемиды, Великой Богини и луны"],
+  ["2026-12-02","Изменено","удар по потребности; Голод на каждую потребность ступени","удар по ступени целиком; Голод один раз на ступень","Решение автора 02.12: у Дианы одна пасть"],
+  ["2026-12-02","Убрано","Карта на сцене отражает сильнейшего союзника","—","Копирование перешло в техкарту «Страсть»"],
+  ["2026-12-02","Создано","","Техкарта «Страсть» и лор § 2.3","Следующая потребность по пирамиде после Инстинкта"],
+  ["2026-12-02","Изменено","превосходство — разница модулей","простая разница со знаком","С модулем Страсть гасла сразу после розыгрыша (замечание GPT)","ЛЮД-03-01/f:Превосходство","простая разница со знаком"],
+  ["2026-12-02","Изменено","чем голоднее, тем выше требования к мужчине","Голод делает её неразборчивой","Следствие простой разницы; решение автора","dd-3","Голод делает её неразборчивой"],
+  ["2026-12-04","Создано","","Карта 3 «Дерек» — Безопасность","Обсуждение начато"],
+  ["2026-12-05","Изменено","арта и описания нет","Карта 3 «Дерек»: арт, умение «Подставить плечо», ревность","Решения автора 04–05.12; подробно — досье Дерека"]],
+ "ЛЮД-02-01":[["2026-11-24","Создано","","Статья «Пивоварня»","Слово из Смита, гл. II"],["2026-11-25","Переименовано","Пивоварня","Пивовар (ремесло)","Статья о людях ремесла, а не о здании. Адрес остался прежним","ЛЮД-02-01/title","Пивовар"],["2026-11-26","Досье","—","В Блэкмуре: 2 пивные на главной улице","Связь с картой слободы","ЛЮД-02-01/f:В Блэкмуре","2 пивные на главной улице"]],
+ "ЭКО-01-01":[["2026-11-20","Создано","","Статья с отрывком из гл. II",""],["2026-11-23","Статус","предложение","канон","Понятие проверено по гл. I–III"]],
+ "ЛЮД-01-01":[["2026-11-20","Создано","","Портфолио автора",""]],"ЛЮД-01-02":[["2026-11-25","Создано","","Портфолио без отрывков","Следующая книга после Смита"]],
+ "ЭКО-01-02":[["2026-11-21","Создано","","Понятие из гл. II",""]],"ЭКО-02-01":[["2026-11-22","Создано","","Понятие из теории игр",""]],"МЕС-01-01":[["2026-11-15","Создано","","Город для изучения экономики",""]],
+ "book:smith":[["2026-11-20","Отрывки","—","Кн. I, гл. II — 5 отрывков","Читаем по порядку"]],
+ "book:campbell":[["2026-11-28","Отрывки","—","3 пересказа вместо цитат","Книга не загружена"]],
+ "book:dossier":[["2026-11-28","Отрывки","—","§ 2.1 и § 2.2","Лор Дианы для конспекта"],["2026-12-02","Отрывки","—","§ 2.3 Страсть","Лор новой потребности"]]
+};
+const pad=n=>String(n).padStart(2,"0");const dstr=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const today=dstr(new Date());
+const addDays=(s,k)=>{const d=new Date(s+"T12:00:00");d.setDate(d.getDate()+k);return dstr(d)};
+const ddiff=(a,b)=>Math.round((new Date(a+"T12:00:00")-new Date(b+"T12:00:00"))/864e5);
+const hum=s=>s?s.slice(8,10)+"."+s.slice(5,7):"";
+const WD=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
+let STK=[[1,"Когда Смит, а когда 1683?","Отметить в каждой статье, что взято из XVIII века.",-2,0,"smith-1","очень медленное и постепенное","ЛЮД-01-01"],
+ [2,"Цены на пиво в 1680-е","Кварта эля, бочка, налог.",-1,2,"smith-4","пивовара","ЛЮД-02-01"],
+ [3,"Сверить пример у Руссо","",0,4,"smith-3","случайное совпадение их страстей","ЭКО-02-01"],
+ [4,"Сколько пивных на 2000 жителей?","",1,6,"МЕС-01-01/title","Блэкмур","МЕС-01-01"],
+ [5,"Внести дневник Файнс в библиотеку","Начать с большого путешествия 1698 года.",-6,-2,"ЛЮД-01-02/title","Селия Файнс","ЛЮД-01-02"],
+ [6,"Томаселло: совместная цель","Прочитать главу.",0,9,"smith-2","разума и речи","ЭКО-01-02"],
+ [7,"Кто в Блэкмуре живёт подаянием?","",0,5,"smith-5","нищего","ЛЮД-02-01"],
+ [8,"Как кризис проявится на столе?","Поставить задачу боту по психотипу.",0,4,"dd-2","кризис самодостаточности","ЛЮД-03-01"],
+ [9,"При каком Накале Диана становится Ламией?","",-1,1,"dd-1","Ламия","ЛЮД-03-01"],
+ [10,"Происхождение: гречанка или англичанка?","",-5,-1,"arch-1","дочь пивного предпринимателя","ЛЮД-03-01"],
+ [11,"Сверить место у Бёртона","Часть, раздел, страница.",2,8,"burton-1","ламия","book:burton"],
+ [12,"Сверить страницы у Кэмпбелла","Заменить пересказ цитатами из книги.",0,6,"camp-2","Великая Богиня","book:campbell"]]
+ .map(([num,name,text,f,t,pid,phrase,home])=>({id:"s"+num,num,name,text,from:addDays(today,f),to:addDays(today,t),pid,phrase,home,done:false}));
+const st={page:"ЛЮД-03-01",rel:"all",mode:"text",back:[],adding:null,histForm:false,q:"",open:null};
+const app=document.getElementById("app"),pane=document.getElementById("readPane");
+function el(tag,attrs,...kids){const n=document.createElement(tag);for(const[k,v]of Object.entries(attrs||{})){if(v==null||v===false)continue;if(k==="class")n.className=v;else if(k.startsWith("on"))n.addEventListener(k.slice(2),v);else n.setAttribute(k,v===true?"":v)}for(const c of kids.flat(9))if(c!=null&&c!==false)n.append(c.nodeType?c:String(c));return n}
+const A=code=>ARTS.find(a=>a.code===code);
+const isBook=k=>String(k).startsWith("book:");const B=k=>BOOKS[String(k).slice(5)];
+const fullTitle=a=>a.title+(a.spec?" ("+a.spec+")":"");
+const pageName=k=>isBook(k)?"«"+B(k).title+"»":fullTitle(A(k));
+const bookLabel=b=>(b.author==="ANTINA"?"":b.author+", ")+"«"+b.title+"»";
+const norm=s=>String(s||"").trim().toLowerCase().replace(/ё/g,"е");
+function nameMap(){const m=new Map();for(const a of ARTS){m.set(norm(a.title),a);m.set(norm(fullTitle(a)),a);for(const x of a.aliases)if(!m.has(norm(x)))m.set(norm(x),a)}return m}
+const usedBy=pid=>ARTS.filter(a=>a.refs.some(r=>r[0]===pid)).map(a=>[a,a.refs.find(r=>r[0]===pid)[1]]);
+const allFields=a=>[...a.fields,...(a.blocks||[]).flatMap(b=>b.fields||[])];
+const pagePids=k=>isBook(k)?B(k).chapters.flatMap(c=>c[1]):[...A(k).refs.map(r=>r[0]),k+"/title",...allFields(A(k)).map(f=>k+"/f:"+f[0])];
+const sstate=s=>s.to<today?"over":s.to===today?"burn":s.from>today?"wait":"normal";
+function stateText(s){const k=sstate(s);if(k==="over")return"Просрочен на "+ddiff(today,s.to)+" дн.";if(k==="burn")return"Горит: разобрать сегодня";if(k==="wait")return"Начнётся "+hum(s.from);return"Осталось "+ddiff(s.to,today)+" дн."}
+const live=()=>STK.filter(s=>!s.done).sort((a,b)=>a.to.localeCompare(b.to)||a.num-b.num);
+const rawOf=pid=>{if(pid.endsWith("/title"))return(A(pid.split("/")[0])||{}).title||"";const m=pid.match(/^(.+?)\/f:(.+)$/);if(m){const a=A(m[1]);const f=a&&allFields(a).find(x=>x[0]===m[2]);return f?f[1]:""}return(PASS[pid]||{}).text||""};
+function rich(text){const map=nameMap();return String(text).split(/\n\s*\n/).filter(p=>p.trim()).map(par=>{const p=el("p");const re=/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g;let last=0,m;
+  while((m=re.exec(par))){p.append(par.slice(last,m.index));const t=map.get(norm(m[1]));const label=(m[2]||m[1]).trim();
+    p.append(t?el("button",{class:"lnk",type:"button",onclick:()=>go(t.code)},label):el("span",{class:"dead",title:"Такой статьи пока нет"},label));last=re.lastIndex}
+  p.append(par.slice(last));return p})}
+const CLOCK='<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 4.6V8l2.4 1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+function chgGroups(pid){const m=new Map();for(const[page,rows]of Object.entries(HIST))for(const r of rows)if(r[5]===pid&&r[6]){const k=pid+"|"+r[6];if(!m.has(k))m.set(k,{key:k,pid,phrase:r[6],rows:[]});m.get(k).rows.push(r)}
+  return[...m.values()].map(g=>(g.rows.sort((a,b)=>a[0].localeCompare(b[0])),g))}
+function marked(text,pid){
+  const hits=[...live().filter(s=>s.pid===pid).map(s=>({t:"s",s,i:text.indexOf(s.phrase),len:s.phrase.length})),...chgGroups(pid).map(g=>({t:"c",g,i:text.indexOf(g.phrase),len:g.phrase.length}))]
+    .filter(h=>h.i>=0).sort((a,b)=>a.i-b.i||(a.t==="s"?-1:1));
+  const out=[];let pos=0;
+  for(const h of hits){if(h.i<pos)continue;out.push(text.slice(pos,h.i));
+    if(h.t==="s"){const s=h.s;out.push(el("span",{class:"stk s-"+sstate(s)+(st.open===s.id?" on":""),"data-sid":s.id,role:"button",tabindex:"0","aria-label":"Стикер #"+s.num+": "+s.name,
+      onclick:e=>{e.stopPropagation();showSticker(s.id)},onkeydown:e=>{if(e.key==="Enter"){e.preventDefault();showSticker(s.id)}}},
+      el("span",{class:"ph2"},s.phrase),el("span",{class:"tag","aria-hidden":"true"},s.num)))}
+    else{const g=h.g;const icon=el("span",{class:"clk"});icon.innerHTML=CLOCK;if(g.rows.length>1)icon.append(String(g.rows.length));
+      out.push(el("span",{class:"chg","data-cid":g.key,tabindex:"0","aria-label":"Изменялось "+g.rows.length+" раз — наведите, чтобы увидеть историю",
+        onmouseenter:e=>showTip(g,e.currentTarget,false),onmouseleave:()=>hideTip(false),onfocus:e=>showTip(g,e.currentTarget,false),onblur:()=>hideTip(false),
+        onclick:e=>{e.stopPropagation();showTip(g,e.currentTarget,true)}},el("span",{class:"ph3"},g.phrase),icon))}
+    pos=h.i+h.len}
+  out.push(text.slice(pos));return out;
+}
+const MONTHS=["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+const WDL=["воскресенье","понедельник","вторник","среда","четверг","пятница","суббота"];
+function fmtDay(d){const x=new Date(d+"T12:00:00");const rel=d===today?"сегодня · ":d===addDays(today,-1)?"вчера · ":"";return rel+x.getDate()+" "+MONTHS[x.getMonth()]+" "+x.getFullYear()+", "+WDL[x.getDay()]}
+let tipPinned=false;
+function showTip(g,anchor,pin){const old=document.getElementById("tip");if(old)old.remove();tipPinned=pin;
+  const tip=el("div",{class:"tip"+(pin?" pinned":""),id:"tip",role:"tooltip"},el("h4",{},"История: "+(/^«/.test(g.phrase)?g.phrase:"«"+g.phrase+"»")+" · "+(g.rows.length===1?"1 изменение":g.rows.length+" изменения")),
+    el("ol",{},g.rows.map(([d,k,was,now,why])=>el("li",{},el("div",{class:"tl"},el("b",{},hum(d)+"."+d.slice(0,4)),el("span",{},k)),el("div",{class:"ba"},was&&was!=="—"?[el("s",{},was)," → "]:"",now),why?el("div",{class:"why"},why):""))));
+  pane.append(tip);const r=anchor.getBoundingClientRect(),b=pane.getBoundingClientRect();
+  let top=r.bottom-b.top+pane.scrollTop+8;if(r.bottom+tip.offsetHeight+16>b.bottom&&r.top-b.top>tip.offsetHeight+16)top=r.top-b.top+pane.scrollTop-tip.offsetHeight-8;
+  tip.style.top=top+"px";tip.style.left=Math.max(8,Math.min(r.left-b.left,b.width-352))+"px";
+  document.querySelectorAll(".chg.on").forEach(x=>x.classList.remove("on"));anchor.classList.add("on")}
+function hideTip(force){if(tipPinned&&!force)return;tipPinned=false;const t=document.getElementById("tip");if(t)t.remove();document.querySelectorAll(".chg.on").forEach(x=>x.classList.remove("on"))}
+document.addEventListener("mousedown",e=>{if(tipPinned&&!e.target.closest("#tip")&&!e.target.closest(".chg"))hideTip(true)});
+function whereLabel(pid){if(!pid)return"";if(pid.endsWith("/title"))return"заголовок";const m=pid.match(/\/f:(.+)$/);if(m)return"Портфолио › "+m[1];const p=PASS[pid];return p?"Конспект › "+bookLabel(BOOKS[p.book])+" · "+p.ch:""}
+function jumpTo(pid,phrase){st.mode=pid.includes("/f:")?"dossier":"text";st.rel="all";st.open=null;renderRead();
+  const t=pane.querySelector('[data-cid="'+CSS.escape(pid+"|"+phrase)+'"]');if(t){t.scrollIntoView({block:"center"});const g=chgGroups(pid).find(x=>x.phrase===phrase);if(g)setTimeout(()=>showTip(g,t,true),200)}}
+function histView(key){
+  const rows=(HIST[key]||[]).map((r,i)=>[r,i]).sort((x,y)=>y[0][0].localeCompare(x[0][0])||y[1]-x[1]);const wrap=el("div",{class:"hview"});
+  const addBtn=el("button",{class:"ghost",type:"button",style:"padding-left:0",onclick:()=>{st.histForm=!st.histForm;renderRead()}},st.histForm?"Скрыть форму":"+ запись в историю");wrap.append(addBtn);
+  if(st.histForm){const d={kind:"Изменено",was:"",now:"",why:""};
+    const f=el("form",{class:"hform"},el("div",{class:"two"},el("label",{class:"f"},el("span",{},"Что"),el("select",{id:"h-kind",onchange:e=>d.kind=e.target.value},["Изменено","Пометка","Досье","Отрывки","Статус","Переименовано","Связи"].map(x=>el("option",{},x)))),
+      el("label",{class:"f"},el("span",{},"Почему"),el("input",{id:"h-why",type:"text",oninput:e=>d.why=e.target.value}))),
+      el("div",{class:"two"},el("label",{class:"f"},el("span",{},"Было"),el("input",{id:"h-was",type:"text",oninput:e=>d.was=e.target.value})),
+      el("label",{class:"f"},el("span",{},"Стало"),el("input",{id:"h-now",type:"text",oninput:e=>d.now=e.target.value}))),
+      el("div",{class:"row"},el("button",{class:"btn main",type:"submit"},"Записать"),el("button",{class:"btn line",type:"button",onclick:()=>{st.histForm=false;renderRead()}},"Отмена")));
+    f.onsubmit=e=>{e.preventDefault();if(!d.now.trim())return;(HIST[key]=HIST[key]||[]).push([today,d.kind,d.was.trim(),d.now.trim(),d.why.trim()]);st.histForm=false;renderRead()};wrap.append(f)}
+  if(!rows.length){wrap.append(el("p",{class:"empty"},"Изменений пока нет."));return wrap}
+  const days=[...new Set(rows.map(([r])=>r[0]))];
+  for(const d of days)wrap.append(el("section",{class:"hday"},el("h3",{},fmtDay(d)),el("ul",{class:"hlist"},rows.filter(([r])=>r[0]===d).map(([[,k,was,now,why,pid,phrase]])=>el("li",{},
+    el("div",{class:"hk"},el("span",{class:"hkind"},k),pid?el("button",{class:"lnk",type:"button",onclick:()=>jumpTo(pid,phrase)},whereLabel(pid)+" →"):""),
+    el("div",{class:"ba"},was&&was!=="—"?[el("s",{},was)," → "]:"",now),why?el("div",{class:"why"},why):"")))));
+  return wrap;
+}
+function go(key,target,push=true){if(!(isBook(key)?B(key):A(key)))return;
+  if(push&&key!==st.page){st.back.push(st.page);if(st.back.length>30)st.back.shift()}
+  st.page=key;st.rel="all";st.mode="text";st.adding=null;st.histForm=false;st.open=null;app.dataset.view="read";app.classList.remove("sideopen");render();pane.scrollTop=0;
+  if(target){const t=pane.querySelector('[data-pid="'+target+'"]');if(t){const sec=t.closest(".pass");sec.scrollIntoView({block:"center"});sec.classList.add("target")}}}
+function goBack(){const k=st.back.pop();if(k)go(k,null,false)}
+
+function renderRib(){
+  const box=document.getElementById("rib");const L=live();const here=new Set(pagePids(st.page));
+  const mini=s=>el("button",{class:"mini s-"+sstate(s)+(here.has(s.pid)?" here":""),type:"button",title:"#"+s.num+" "+s.name+" — "+pageName(s.home)+(here.has(s.pid)?" (на этой странице)":""),onclick:()=>goto(s.id)},s.num);
+  const grp=(label,items,cls)=>el("div",{class:"rg "+(cls||"")},el("span",{class:"rl"},label),items.map(mini));
+  const horizon=addDays(today,13);const out=[el("span",{class:"rtitle"},"Сроки")];
+  const over=L.filter(s=>s.to<today);if(over.length)out.push(grp("просрочено",over,"over"));
+  out.push(grp("сегодня "+hum(today),L.filter(s=>s.to===today),"today"));
+  const days=[...new Set(L.filter(s=>s.to>today&&s.to<=horizon).map(s=>s.to))].sort();
+  for(const d of days){const x=new Date(d+"T12:00:00");out.push(grp(WD[(x.getDay()+6)%7]+" "+hum(d),L.filter(s=>s.to===d)))}
+  const later=L.filter(s=>s.to>horizon);if(later.length)out.push(grp("позже",later));
+  box.replaceChildren(...out);
+}
+
+const GIST={"dd-1":["Ламия пожирает Диану и даёт ей силу","«Тисия» — от θυσία, «жертва»"],"dd-2":["Истинный кризис — стать собой, а не Ламией","Луна и Ламия светят чужим светом"],"dd-3":["Луна хочет обладать светом Солнца","Её ценность — ценность того, кто её выбрал","Переход к противнику — триангуляция по Боуэну"],
+ "arch-1":["Расходится с новым досье: пустота и происхождение"],"smith-1":["Разделение труда — следствие склонности к обмену","Это теория игр: каждый видит только свою выгоду","Смит — 1776: механизмы да, цены эпохи нет"],
+ "smith-2":["Обезьяны не торгуют между собой"],"smith-3":["Борзые — это «охота на оленя»","Экономика держится на доверии, а не на жадности"],
+ "smith-4":["Обед даёт выгода ремесленника, а не его доброта","Пивовар удобен для Блэкмура: доход, гости, слухи","Отец-пивовар и «Сделка» как обмен"],"smith-5":["Кто в Блэкмуре живёт подаянием"],
+ "burton-1":["Ламию в 1683 году знали по Бёртону"],"schiller-1":["Провокация: Диана сама создаёт обидчика"],"camp-1":["Актеон: кто посягнул на Диану, сам становится жертвой"],
+ "camp-2":["Мать и пожирательница — одна сила, как Ламия"],"camp-3":["Лунные ступени Голода получают смысл"]};
+for(const[pid,g]of Object.entries(GIST))PASS[pid].notes.forEach((n,i)=>{if(g[i])n[3]=g[i]});
+for(const a of ARTS)a.general.forEach(n=>{if(!n[3])n[3]=a.code==="ЛЮД-01-02"?"Путешествие 1698 года — ближе всего к Блэкмуру":"Пивные, рынок и порт — сделки в деле"});
+const autoGist=t=>{const w=String(t).replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g,(m,a,b)=>b||a).split(/\s+/);return w.slice(0,7).join(" ")+(w.length>7?"…":"")};
+function noteBlock([k,t,art,gist],inBook){
+  const box=el("div",{class:"nt","data-w":k,style:"--c:var(--v-"+k+")"});
+  const head=el("button",{class:"nh",type:"button","aria-expanded":"false",title:"Наведите, чтобы прочитать; щелчок — закрепить",onclick:()=>{const on=box.classList.toggle("pin");head.setAttribute("aria-expanded",String(on))}},
+    el("span",{class:"who"},VOICES[k]),el("span",{class:"gist"},gist||autoGist(t)),el("span",{class:"chev","aria-hidden":"true"},"▾"));
+  box.append(head,el("div",{class:"full"},el("div",{},rich(t),inBook&&art&&A(art)?el("button",{class:"forart",type:"button",onclick:()=>go(art)},"к статье «"+fullTitle(A(art))+"»"):"")));
+  return box;
+}
+function addThought(key,save){
+  if(st.adding!==key)return el("button",{class:"ghost addbtn",type:"button",onclick:()=>{st.adding=key;renderRead();const t=document.getElementById("addg-"+key);if(t)t.focus()}},"+ моя мысль");
+  const gi=el("input",{id:"addg-"+key,type:"text",placeholder:"Суть одной строкой — её видно в свёрнутом виде"});
+  const ta=el("textarea",{id:"add-"+key,rows:3,placeholder:"Сама мысль"});
+  return el("form",{class:"add",onsubmit:e=>{e.preventDefault();const v=ta.value.trim();if(!v)return;save(v,gi.value.trim()||autoGist(v));(HIST[st.page]=HIST[st.page]||[]).push([today,"Пометка","—","Мысль Ярослава",""]);st.adding=null;render()}},
+    gi,ta,el("div",{class:"row",style:"margin-top:6px"},el("button",{class:"btn main",type:"submit"},"Сохранить"),el("button",{class:"btn line",type:"button",onclick:()=>{st.adding=null;renderRead()}},"Отмена")));
+}
+function passRow(pid,rel,artCode){
+  const p=PASS[pid],b=BOOKS[p.book],inBook=!artCode;const ref=el("div",{class:"ref"});
+  if(inBook){const used=usedBy(pid);ref.append(el("span",{class:"sep"},"в статьях"),...(used.length?used.map(([a,r])=>el("button",{class:"src",type:"button",onclick:()=>go(a.code)},fullTitle(a)+" · "+r)):[el("span",{},"пока ни в одной")]))}
+  else{ref.append(el("span",{class:"rel "+(rel==="прямо"?"direct":"indirect")},rel),
+    el("button",{class:"src",type:"button",title:"Открыть отрывок в книге",onclick:()=>go("book:"+p.book,pid)},bookLabel(b)+" · "+p.ch+(b.year?", "+b.year:""),el("span",{class:"arr","aria-hidden":"true"}," →")));
+    const others=usedBy(pid).filter(([a])=>a.code!==artCode);if(others.length)ref.append(el("span",{class:"sep"},"также в"),...others.map(([a])=>el("button",{class:"src",type:"button",onclick:()=>go(a.code)},fullTitle(a))))}
+  if(p.para)ref.append(el("span",{class:"flag",title:"Это пересказ, а не цитата"},"пересказ"));
+  if(!inBook&&b.year>WORLD)ref.append(el("span",{class:"flag late",title:"Источник написан позже времени мира — не брать из него детали эпохи"},"позже "+WORLD));
+  const notes=p.notes.filter(n=>inBook||!n[2]||n[2]===artCode);
+  return el("section",{class:"pass","data-pass":pid},ref,el("p",{class:"text","data-pid":pid},marked(p.text,pid)),
+    el("div",{class:"notes","aria-label":"Комментарии к абзацу"},notes.map(n=>noteBlock(n,inBook)),addThought(pid+"|"+(artCode||"book"),(v,g)=>p.notes.push(["me",v,artCode||undefined,g]))));
+}
+function lostBox(k){const pids=new Set(pagePids(k));const lost=live().filter(s=>pids.has(s.pid)&&!rawOf(s.pid).includes(s.phrase));
+  return lost.length?el("p",{class:"orphans"},"Стикеры потеряли своё место в тексте: ",lost.map(s=>el("button",{class:"lnk",type:"button",style:"margin-right:8px",onclick:()=>showSticker(s.id)},"#"+s.num+" "+s.name))):""}
+function backBtn(){if(!st.back.length)return"";const k=st.back[st.back.length-1];return el("button",{class:"ghost",type:"button",style:"padding-left:0",onclick:goBack},"← Назад: "+pageName(k))}
+function renderRead(){
+  hideTip(true);
+  document.getElementById("focusBtn").textContent=app.classList.contains("focus")?"Показать боковые":"Только текст";
+  if(isBook(st.page))renderBook();else renderArticle();
+  if(st.open){const s=STK.find(x=>x.id===st.open);if(s&&!s.done)placePop(s)}
+}
+function renderBook(){
+  const b=B(st.page);const used=[...new Map(b.chapters.flatMap(c=>c[1]).flatMap(usedBy).map(([a])=>[a.code,a])).values()];
+  document.getElementById("crumb").textContent="Библиотека › "+(b.author==="ANTINA"?"Документы ANTINA":b.author)+" › "+b.title;
+  const art=el("article",{class:"art"},
+    el("div",{class:"meta"},backBtn(),el("span",{class:"code"},"Библиотека"),el("span",{class:"chip"},b.kind),b.year?el("span",{},b.year):"",b.year>WORLD?el("span",{class:"late"},"позже "+WORLD+" — не для деталей эпохи"):""),
+    el("div",{class:"head"},el("h1",{},b.title,el("small",{}," · ",b.authorArt?el("button",{class:"lnk",type:"button",onclick:()=>go(b.authorArt)},b.author):b.author)),
+      el("div",{class:"ctl"},el("div",{class:"seg",role:"group","aria-label":"Вид книги"},[["text","Конспект"],["hist","История "+(HIST[st.page]||[]).length]].map(([v,l])=>el("button",{type:"button","aria-pressed":String(st.mode===v),onclick:()=>{st.mode=v;st.histForm=false;st.open=null;renderRead()}},l))))),
+    b.note?el("p",{class:"orphans"},b.note):"",lostBox(st.page),
+    used.length?el("div",{class:"toolrow"},el("div",{class:"row"},el("span",{class:"hint",style:"align-self:center"},"Статьи из этой книги:"),...used.map(a=>el("button",{class:"link",type:"button",onclick:()=>go(a.code)},fullTitle(a))))):"");
+  if(st.mode==="hist")art.append(histView(st.page));else for(const[ch,ids]of b.chapters){art.append(el("h2",{class:"chap"},ch));ids.forEach(pid=>art.append(passRow(pid,null,null)))}
+  pane.replaceChildren(layoutOf(art));spy();
+}
+function renderArticle(){
+  const a=A(st.page);const top=TOPICS.find(t=>a.code.startsWith(t[0]));const sec=SECS.find(s=>a.code.startsWith(s[0]));
+  document.getElementById("crumb").textContent=sec[1]+" › "+(top?top[1]:"")+" › "+fullTitle(a);
+  const [sl,sc]=STATUS[a.status];const art=el("article",{class:"art"});const rels=new Set(a.refs.map(r=>r[1]));
+  const seg=(label,opts,cur,set)=>el("div",{class:"seg",role:"group","aria-label":label},opts.map(([v,l])=>el("button",{type:"button","aria-pressed":String(cur===v),onclick:()=>{set(v);st.open=null;renderRead()}},l)));
+  art.append(el("div",{class:"meta"},backBtn(),el("span",{class:"code"},a.code),el("span",{class:"chip"},TYPES[a.type]),el("span",{class:"st",style:"--c:var("+sc+")"},sl),a.aliases.length?el("span",{class:"alias"},"также: "+a.aliases.join(", ")):""),
+    el("div",{class:"head"},el("h1",{"data-pid":a.code+"/title"},marked(a.title,a.code+"/title"),a.spec?el("small",{}," ("+a.spec+")"):""),
+      el("div",{class:"ctl"},seg("Вид статьи",[["text","Конспект"],["dossier",a.type==="person"?"Портфолио":"Досье"],["hist","История "+(HIST[a.code]||[]).length]],st.mode,v=>{st.mode=v;st.histForm=false}),
+        st.mode==="text"&&rels.size>1?seg("Связь источника",[["all","Все "+a.refs.length],["прямо","Прямо "+a.refs.filter(r=>r[1]==="прямо").length],["косвенно","Косвенно "+a.refs.filter(r=>r[1]==="косвенно").length]],st.rel,v=>st.rel=v):"")),
+    lostBox(a.code));
+  if(st.mode==="text"){
+    if(!a.refs.length)art.append(el("p",{class:"empty"},a.type==="place"?"Это мир игры: отрывков из книг нет. Сюда кладутся цитаты, на которые опирается статья.":"Отрывки из книг ещё не внесены."));
+    for(const[pid,rel]of a.refs.filter(r=>st.rel==="all"||r[1]===st.rel))art.append(passRow(pid,rel,a.code));
+    art.append(el("section",{class:"general"},el("h2",{},"Общие мысли о статье"),el("div",{class:"notes"},a.general.map(n=>noteBlock(n,false)),addThought(a.code+"|gen",(v,g)=>a.general.push(["me",v,undefined,g])))));
+  }else if(st.mode==="hist"){art.append(histView(a.code))
+  }else{
+    if(DECK[a.code])art.append(deckView(DECK[a.code]));
+    if(a.blocks)art.append(el("div",{class:"block",style:"margin-top:4px;border-top:0;padding-top:0"},el("h3",{},"ЛОР")));
+    const dd=(k,v)=>[el("dt",{},k),el("dd",{"data-pid":a.code+"/f:"+k},marked(v,a.code+"/f:"+k))];
+    art.append(el("dl",{class:"fields"},a.fields.map(([k,v])=>dd(k,v))));
+    for(const b of a.blocks||[])art.append(el("div",{class:"block"+(/пирамида/.test(b.title)?" sdblock":""),id:/пирамида/.test(b.title)?"stand":null},el("h3",{},/пирамида/.test(b.title)?"МЕХ:ККИ · стенд «Противостояние»":b.title),b.fields?el("dl",{class:"fields"},b.fields.map(([k,v])=>dd(k,v))):"",
+      b.table&&/пирамида/.test(b.title)?stand(a):b.table?el("div",{class:"tbl"},el("table",{},el("thead",{},el("tr",{},b.table.head.map(h=>el("th",{},h)))),el("tbody",{},b.table.rows.map(r=>el("tr",{class:r[1].startsWith("Пустота")?"big":""},r.map((c,i)=>el("td",{class:i===2?"n2":""},c))))))):""));
+    const books=[...new Set(a.refs.map(r=>PASS[r[0]].book))];
+    art.append(el("p",{class:"sub"},"Источники"),books.length?el("div",{class:"row"},books.map(id=>el("button",{class:"link",type:"button",onclick:()=>go("book:"+id)},bookLabel(BOOKS[id])+" · "+a.refs.filter(r=>PASS[r[0]].book===id).length))):el("p",{class:"hint"},"Пока нет."));
+    if(a.where.length)art.append(el("p",{class:"sub"},"Где ещё встречается"),el("ul",{class:"where"},a.where.map(w=>el("li",{},w))));
+    art.append(el("p",{class:"sub"},"Связи"),el("div",{class:"row"},a.links.filter(A).map(c=>el("button",{class:"link",type:"button",onclick:()=>go(c)},c+" · "+fullTitle(A(c))))));
+    const back=ARTS.filter(o=>o.code!==a.code&&o.links.includes(a.code));
+    if(back.length)art.append(el("p",{class:"sub"},"Ссылаются сюда"),el("div",{class:"row"},back.map(o=>el("button",{class:"link",type:"button",onclick:()=>go(o.code)},o.code+" · "+fullTitle(o)))));
+  }
+  pane.replaceChildren(layoutOf(art));spy();
+}
+
+function popAt(anchor,node){const old=document.getElementById("pop");if(old)old.remove();node.id="pop";pane.append(node);
+  const r=anchor.getBoundingClientRect(),b=pane.getBoundingClientRect();
+  node.style.top=(r.bottom-b.top+pane.scrollTop+8)+"px";node.style.left=Math.max(8,Math.min(r.left-b.left,b.width-312))+"px"}
+function closePop(){st.open=null;const p=document.getElementById("pop");if(p)p.remove();document.querySelectorAll(".stk.on").forEach(x=>x.classList.remove("on"))}
+function showSticker(id){st.open=id;renderRead()}
+function placePop(s){
+  const anchor=pane.querySelector('[data-sid="'+s.id+'"]')||pane.querySelector(".orphans")||pane.querySelector("h1");
+  const card=el("div",{class:"pop s-"+sstate(s),role:"dialog","aria-label":"Стикер #"+s.num},
+    el("div",{class:"top"},el("small",{},"Стикер #"+s.num+" · с "+hum(s.from)+" до "+hum(s.to)),el("b",{},s.name)),
+    el("div",{class:"body"},el("strong",{},stateText(s)),s.text?el("div",{style:"font-family:var(--read)"},s.text):"",el("div",{class:"hint"},"На словах: «"+s.phrase+"» · дом: "+pageName(s.home)),
+      el("div",{class:"acts"},el("button",{class:"mainb",type:"button",onclick:()=>{s.done=true;closePop();render()}},"Разобран"),
+        el("button",{type:"button",onclick:()=>{s.to=addDays(s.to<today?today:s.to,3);render()}},"+3 дня"),
+        el("button",{type:"button",onclick:()=>{STK=STK.filter(x=>x!==s);closePop();render()}},"Снять"),
+        el("button",{type:"button",onclick:closePop},"Закрыть"))));
+  popAt(anchor,card);
+}
+function goto(id){const s=STK.find(x=>x.id===id);if(!s)return;
+  if(!pagePids(st.page).includes(s.pid))go(s.home);st.rel="all";st.mode="text";st.open=id;app.dataset.view="read";render();
+  const t=pane.querySelector('[data-sid="'+id+'"]');if(t){t.scrollIntoView({block:"center"});t.classList.add("flash");setTimeout(()=>{t.classList.remove("flash");if(st.open===id)placePop(s)},450)}}
+
+pane.addEventListener("mouseup",()=>setTimeout(()=>{
+  if(st.mode==="hist")return;const sel=window.getSelection();if(!sel||!sel.rangeCount)return;const phrase=String(sel).replace(/\s+/g," ").trim();
+  if(phrase.length<2||phrase.length>120)return;
+  const host=n=>(n.nodeType===1?n:n.parentElement)?.closest("[data-pid]");const h=host(sel.anchorNode);if(!h||h!==host(sel.focusNode))return;
+  const pid=h.dataset.pid;if(!rawOf(pid).includes(phrase))return;
+  const range=sel.getRangeAt(0).cloneRange();const d={name:"",to:addDays(today,3)};
+  const nameIn=el("input",{id:"ns-name",type:"text",placeholder:"Вопрос или мысль коротко",oninput:e=>d.name=e.target.value});
+  const err=el("p",{class:"warnbox",style:"display:none"},"Напишите, о чём стикер.");
+  const card=el("form",{class:"pop s-normal",onsubmit:e=>{e.preventDefault();if(!d.name.trim()){err.style.display="block";return}
+      const num=STK.reduce((m,s)=>Math.max(m,s.num),0)+1;STK.push({id:"s"+num+"-"+Date.now(),num,name:d.name.trim(),text:"",from:today,to:d.to||addDays(today,3),pid,phrase,home:st.page,done:false});
+      sel.removeAllRanges();closePop();render()}},
+    el("div",{class:"top"},el("small",{},"Новый стикер"),el("b",{},"«"+(phrase.length>60?phrase.slice(0,58)+"…":phrase)+"»")),
+    el("div",{class:"body"},el("label",{class:"f"},el("span",{},"О чём"),nameIn),el("label",{class:"f"},el("span",{},"Разобрать до"),el("input",{id:"ns-to",type:"date",value:d.to,oninput:e=>d.to=e.target.value})),err,
+      el("div",{class:"acts"},el("button",{class:"mainb",type:"submit"},"Приклеить"),el("button",{type:"button",onclick:closePop},"Отмена"))));
+  st.open=null;popAt({getBoundingClientRect:()=>range.getBoundingClientRect()},card);nameIn.focus({preventScroll:true});
+},0));
+document.addEventListener("mousedown",e=>{const p=document.getElementById("pop");if(p&&!p.contains(e.target)&&!e.target.closest(".stk"))closePop()});
+
+function pyramid(rows){
+  const tiers=[];for(const r of rows){if(r[0]||!tiers.length)tiers.push({name:r[0],needs:[]});tiers[tiers.length-1].needs.push(r)}
+  const num=x=>parseFloat(String(x).replace(",","."));
+  const wrap=el("div",{class:"pyr",role:"img","aria-label":"Пирамида потребностей: "+rows.map(r=>r[1]+" "+r[2]).join(", ")});
+  tiers.forEach((t,i)=>{const w=58+i*(42/Math.max(1,tiers.length-1));
+    wrap.append(el("div",{class:"tier"},el("div",{class:"tname"},t.name),el("div",{class:"trow",style:"width:"+w+"%"},t.needs.map(([,n,v,who])=>{const [have,need]=String(v).split("/").map(num);const pct=Math.max(0,Math.min(100,have/need*100));
+      return el("div",{class:"need"+(who==="◇"?" prop":"")+(/Пустота/.test(n)?" void":""),title:n+": есть "+v.split("/")[0]+" из "+v.split("/")[1]+(who==="◇"?" · ◇ предложение Claude":" · число автора")},
+        el("div",{class:"nn"},n),el("div",{class:"nv"},v),el("div",{class:"fill"},el("i",{style:"width:"+pct+"%"})))}))))});
+  wrap.append(el("p",{class:"pyrleg"},"Полоса — сколько закрыто из нормы. Сплошная рамка — число автора, пунктир — ◇ предложение Claude."));
+  return wrap;
+}
+function shortSrc(b){return b.author==="ANTINA"?b.title.replace(/ v[\d.]+$/,""):b.author.split(" ").pop()}
+function scrollToPass(pid){const t=pane.querySelector('[data-pass="'+pid+'"]');if(!t)return;t.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});t.classList.remove("target");void t.offsetWidth;t.classList.add("target")}
+function miniPyr(a){const b=(a.blocks||[]).find(x=>x.table&&/пирамида/.test(x.title));if(!b)return"";
+  const tiers=[];for(const r of b.table.rows){if(r[0]||!tiers.length)tiers.push({name:r[0],needs:[]});tiers[tiers.length-1].needs.push(r)}
+  const num=x=>parseFloat(String(x).replace(",","."));
+  return el("button",{class:"mpyr",type:"button",title:"Открыть пирамиду в портфолио",onclick:()=>{st.mode="dossier";renderRead();const p=pane.querySelector(".pyr");if(p)p.scrollIntoView({block:"center"})}},
+    tiers.map((t,i)=>el("div",{class:"mrow",style:"width:"+(56+i*44/(tiers.length-1))+"%"},t.needs.map(([,n,v])=>{const[h,m]=String(v).split("/").map(num);
+      return el("span",{class:"mcell"+(/Пустота/.test(n)?" void":""),title:n+" "+v},el("i",{style:"width:"+Math.min(100,h/m*100)+"%"}))}))))}
+function timeline(years){if(!years.length)return"";const rows=[...years,{y:WORLD,label:"мир Блэкмура",world:true}].sort((a,b)=>a.y-b.y);
+  return el("ol",{class:"tline"},rows.map(r=>el("li",{class:r.world?"world":r.y>WORLD?"late":""},el("b",{},r.y),el("span",{},r.label))))}
+function deckView(d){
+  const zoom=(src,alt)=>{const shade=el("div",{class:"shade",onclick:closeModal},el("img",{class:"zoom",src,alt:"Арт карты «"+alt+"»"}));document.getElementById("modalRoot").replaceChildren(shade)};
+  const pic=c=>c.img?el("button",{class:"dk-img",type:"button","aria-label":"Открыть арт «"+c.title+"» крупно",onclick:()=>zoom(c.img,c.title)},el("img",{src:c.img,alt:"Арт карты «"+c.title+"»",loading:"lazy"}),el("span",{class:"dk-n"},c.n))
+    :c.title?el("div",{class:"dk-img"},el("span",{class:"dk-n"},c.n),el("span",{class:"dk-ini"},c.title[0]))
+    :el("div",{class:"dk-img empty"},el("span",{class:"dk-big"},c.n));
+  const L=d.lead;
+  return el("section",{class:"deck","aria-label":"Карты персонажа"},
+    el("div",{class:"dk-head"},el("h3",{},"КАРТЫ"),el("span",{},"0 — сама Диана, 1–2 — техкарты, с 3-й — карты потребностей · щелчок по арту — крупно · арт — референс для художника")),
+    el("div",{class:"dk-lead"},pic(L),el("div",{},el("div",{class:"dk-t"},el("b",{},L.title),el("span",{},L.sub)),el("ul",{},L.text.map(t=>el("li",{},t))))),
+    el("div",{class:"dk-row"},d.cards.map(c=>el("article",{class:"dk-card"},pic(c),el("div",{class:"dk-t"},el("b",{},c.title||"—"),c.sub?el("span",{},c.sub):""),el("p",{class:"dk-d"+(c.text?"":" mut")},c.text||"карта не сделана")))));
+}
+function layoutOf(art){return el("div",{class:"layout solo"},art)}
+function ctxPanel(){
+  const box=el("aside",{class:"ctx","aria-label":"Карточка и оглавление"});
+  if(isBook(st.page)){const b=B(st.page);const used=[...new Map(b.chapters.flatMap(c=>c[1]).flatMap(usedBy).map(([a])=>[a.code,a])).values()];
+    box.append(el("section",{class:"card"},el("div",{class:"ctitle"},el("b",{},b.title),el("span",{},b.author+(b.year?", "+b.year:""))),
+      el("dl",{class:"cfacts"},el("dt",{},"Вид"),el("dd",{},b.kind),el("dt",{},"Отрывков"),el("dd",{},String(b.chapters.flatMap(c=>c[1]).length))),
+      b.year?timeline([{y:b.year,label:shortSrc(b)}]):"",
+      used.length?el("div",{class:"clinks"},el("span",{class:"clab"},"Статьи"),used.map(a=>el("button",{class:"link small",type:"button",onclick:()=>go(a.code)},fullTitle(a)))):""));
+    if(st.mode==="text")box.append(el("nav",{class:"toc"},el("h4",{},"Оглавление"),b.chapters.map(([ch,ids])=>el("div",{class:"tgrp"},el("span",{class:"tch"},ch),ids.map((pid,i)=>tocItem(pid,i+1,PASS[pid].text.split(" ").slice(0,5).join(" ")+"…"))))));
+    return box}
+  const a=A(st.page);const f=k=>(a.fields.find(x=>x[0]===k)||[])[1];
+  const pids=new Set(pagePids(a.code));const stk=live().filter(s=>pids.has(s.pid));const burn=stk.filter(s=>["burn","over"].includes(sstate(s)));
+  const hist=(HIST[a.code]||[]).slice().sort((x,y)=>x[0].localeCompare(y[0]));const last=hist[hist.length-1];
+  const card=el("section",{class:"card"});
+  if(a.type==="person")card.append(el("div",{class:"portrait",title:"Место под портрет"},el("span",{class:"ini"},a.title[0]),f("Внешность")?el("span",{class:"look"},f("Внешность")):""));
+  card.append(el("div",{class:"ctitle"},el("b",{},fullTitle(a)),el("span",{},a.code+" · "+TYPES[a.type])),
+    el("dl",{class:"cfacts"},f("Архетип")?[el("dt",{},"Архетип"),el("dd",{},f("Архетип").split(";")[0])]:"",f("Образ")?[el("dt",{},"Образ"),el("dd",{},f("Образ").split(":")[0])]:"",
+      el("dt",{},"Статус"),el("dd",{},el("span",{class:"st",style:"--c:var("+STATUS[a.status][1]+")"},STATUS[a.status][0]))),
+    miniPyr(a),
+    el("div",{class:"cstats"},
+      el("button",{type:"button",class:"cstat",onclick:()=>{if(stk[0])goto(stk[0].id)}},el("span",{class:"mini s-"+(burn.length?"burn":"normal")},stk.length),burn.length?"стикеров, горят "+burn.length:"стикеров"),
+      el("button",{type:"button",class:"cstat",onclick:()=>{st.mode="hist";renderRead()}},el("span",{class:"clk"}),hist.length+" правок"+(last?", последняя "+hum(last[0]):""))),
+    a.links.length?el("div",{class:"clinks"},el("span",{class:"clab"},"Связи"),a.links.filter(A).map(c=>el("button",{class:"link small",type:"button",onclick:()=>go(c)},fullTitle(A(c))))):"",
+    timeline([...new Set(a.refs.map(r=>PASS[r[0]].book))].map(id=>BOOKS[id]).filter(b=>b.year).map(b=>({y:b.year,label:shortSrc(b)}))));
+  const ck=card.querySelector(".cstat .clk");if(ck)ck.innerHTML=CLOCK;
+  box.append(card);
+  if(st.mode==="text"&&a.refs.length){const refs=a.refs.filter(r=>st.rel==="all"||r[1]===st.rel);
+    box.append(el("nav",{class:"toc"},el("h4",{},"Оглавление"),refs.map(([pid,rel],i)=>{const p=PASS[pid];return tocItem(pid,i+1,shortSrc(BOOKS[p.book])+" · "+p.ch,rel)})))}
+  return box;
+}
+function tocItem(pid,n,label,rel){const ns=live().filter(s=>s.pid===pid).length,nc=chgGroups(pid).length;
+  return el("button",{class:"titem",type:"button","data-toc":pid,onclick:()=>scrollToPass(pid)},el("span",{class:"tn"},n),el("span",{class:"tl2"},label,rel==="косвенно"?el("em",{}," · косвенно"):""),
+    el("span",{class:"tm"},ns?el("span",{class:"tdot",title:"стикеров: "+ns},ns):"",nc?el("span",{class:"tclk",title:"правок: "+nc},"◷"):""))}
+let spyRaf=0;function spy(){cancelAnimationFrame(spyRaf);spyRaf=requestAnimationFrame(()=>{const items=[...pane.querySelectorAll("[data-toc]")];if(!items.length)return;
+  const top=pane.getBoundingClientRect().top+120;let cur=null;for(const s of pane.querySelectorAll("[data-pass]")){if(s.getBoundingClientRect().top<=top)cur=s.dataset.pass}
+  if(!cur)cur=items[0].dataset.toc;items.forEach(i=>i.classList.toggle("on",i.dataset.toc===cur))})}
+pane.addEventListener("scroll",spy,{passive:true});
+function renderTree(){
+  const box=document.getElementById("tree");const q=norm(st.q);
+  const item=a=>el("button",{class:"item",type:"button","aria-current":String(a.code===st.page),onclick:()=>go(a.code)},el("span",{class:"n"},a.code.slice(-2)),el("span",{},fullTitle(a)),el("span",{class:"dot",style:"--c:var("+STATUS[a.status][1]+")",title:STATUS[a.status][0]}));
+  const bitem=b=>el("button",{class:"item",type:"button","aria-current":String(st.page==="book:"+b.id),onclick:()=>go("book:"+b.id)},el("span",{class:"n"},b.year||"док"),el("span",{},b.title,el("span",{class:"n",style:"display:block"},b.author)),el("span",{class:"n"},b.chapters.flatMap(c=>c[1]).length));
+  const books=Object.values(BOOKS);
+  if(q){const found=ARTS.filter(a=>[a.code,a.title,fullTitle(a),...a.aliases].some(x=>norm(x).includes(q)));const fb=books.filter(b=>norm(b.title+" "+b.author).includes(q));
+    box.replaceChildren(el("p",{class:"hint",style:"padding:0 14px"},"Найдено: "+(found.length+fb.length)),...found.map(item),...fb.map(bitem));return}
+  box.replaceChildren(...SECS.flatMap(([c,name])=>[el("div",{class:"sec"},c,el("span",{},name)),
+    ...TOPICS.filter(t=>t[0].startsWith(c)).flatMap(([tc,tn])=>[el("div",{class:"top2"},el("span",{},tc.slice(-2)),tn),...ARTS.filter(a=>a.code.startsWith(tc+"-")).sort((x,y)=>x.code.localeCompare(y.code)).map(item)])]),
+    el("div",{class:"sec lib"},"БИБ",el("span",{},"Библиотека")),...books.map(bitem),books.length?"":el("p",{class:"hint",style:"padding:4px 20px"},"Пусто"),
+    el("p",{class:"legend"},el("span",{class:"dot",style:"--c:var(--s-canon)"}),"канон ",el("span",{class:"dot",style:"--c:var(--s-prop)"}),"предложение ",el("span",{class:"dot",style:"--c:var(--s-open)"}),"открыто"));
+}
+function renderTabs(){document.getElementById("tabs").replaceChildren(...[["read","Конспект"],["side","Темы и книги"]].map(([v,l])=>el("button",{type:"button","aria-current":String(app.dataset.view===v),onclick:()=>{app.dataset.view=v;renderTabs()}},l)))}
+
+function closeModal(){document.getElementById("modalRoot").replaceChildren()}
+const padc=n=>String(n).padStart(2,"0");
+function newArticle(){const d={topic:TOPICS[0][0],type:"person",title:"",spec:"",aliases:""};
+  const draw=()=>{const map=nameMap();const names=[d.title,...d.aliases.split(",")].map(norm).filter(Boolean);const full=norm(d.title+(d.spec?" ("+d.spec+")":""));
+    const clash=[...new Set(names.map(n=>map.get(n)).filter(Boolean))];const same=ARTS.find(a=>norm(fullTitle(a))===full);
+    const n=ARTS.filter(a=>a.code.startsWith(d.topic+"-")).reduce((m,a)=>Math.max(m,+a.code.slice(-2)),0)+1;const code=d.topic+"-"+padc(n);
+    const check=!d.title.trim()?el("p",{class:"okbox"},"Статья получит адрес "+code+"."):same?el("p",{class:"warnbox"},"Такая статья уже есть: "+same.code+" · "+fullTitle(same)+". Если это другой предмет — добавьте уточнение.")
+      :clash.length?el("p",{class:"warnbox"},"Похожее имя уже занято: "+clash.map(a=>a.code+" · "+fullTitle(a)).join("; ")+". Проверьте, что это не та же статья."):el("p",{class:"okbox"},"Имя свободно. Адрес: "+code+".");
+    const inp=(id,label,key,ph)=>el("label",{class:"f"},el("span",{},label),el("input",{id,type:"text",value:d[key],placeholder:ph||"",onchange:e=>{d[key]=e.target.value;draw()}}));
+    const f=el("form",{class:"modal",role:"dialog","aria-modal":"true"},el("h2",{},"Новая статья"),
+      el("div",{class:"two"},el("label",{class:"f"},el("span",{},"Тема — где лежит"),el("select",{id:"a-topic",onchange:e=>{d.topic=e.target.value;draw()}},TOPICS.map(([c,t])=>el("option",{value:c,selected:c===d.topic},c+" "+t)))),
+        el("label",{class:"f"},el("span",{},"Тип — что это"),el("select",{id:"a-type",onchange:e=>d.type=e.target.value},Object.entries(TYPES).map(([k,v])=>el("option",{value:k,selected:k===d.type},v))))),
+      inp("a-title","Название: один предмет, именительный падеж","title"),inp("a-spec","Уточнение для тёзок","spec","ремесло, Блэкмур, 1698…"),inp("a-alias","Другие имена через запятую","aliases"),
+      check,el("div",{class:"row"},el("button",{class:"btn main",type:"submit",disabled:!d.title.trim()||!!same},"Создать "+code),el("button",{class:"btn line",type:"button",onclick:closeModal},"Отмена")));
+    f.onsubmit=e=>{e.preventDefault();if(!d.title.trim()||same)return;
+      ARTS.push({code,type:d.type,title:d.title.trim(),spec:d.spec.trim(),aliases:d.aliases.split(",").map(x=>x.trim()).filter(Boolean),status:"open",refs:[],general:[],fields:[],where:[],links:[]});
+      HIST[code]=[[today,"Создано","","Новая статья",""]];closeModal();go(code)};
+    const shade=el("div",{class:"shade",onclick:e=>{if(e.target===shade)closeModal()}},f);document.getElementById("modalRoot").replaceChildren(shade)};draw()}
+
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closePop();closeModal()}});
+document.getElementById("newArt").onclick=newArticle;
+document.getElementById("focusBtn").onclick=()=>{app.classList.toggle("focus");renderRead()};
+const sideBtn=document.getElementById("sideBtn");
+function setSide(on){app.classList.toggle("sideopen",on);sideBtn.setAttribute("aria-expanded",String(on))}
+sideBtn.onclick=()=>setSide(!app.classList.contains("sideopen"));
+document.getElementById("sideClose").onclick=()=>setSide(false);
+document.addEventListener("mousedown",e=>{if(app.classList.contains("sideopen")&&!e.target.closest(".side")&&!e.target.closest("#sideBtn"))setSide(false)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")setSide(false)});
+document.getElementById("search").addEventListener("input",e=>{st.q=e.target.value;renderTree()});
+function render(){renderRib();renderRead();renderTree();renderTabs()}
+/* ---------- Стенд «Противостояние» ---------- */
+const TIERS=["Предел","Воплощение","Вес","Узы","Опора","Тело и влечение"];
+const VICE_LIST=["Похоть","Чревоугодие","Алчность","Гнев","Присвоение","Круговая порука","Зависть","Гордыня","Окостенелость","Одержимость делом","Самоправедность","Равнодушие","Презрение к слабости"];
+const OPP_BASE=[{id:"soldier",name:"Солдат",note:"числа-заглушки из сводки 27.11 ◇",price:12,res:15,hold:"Безопасность",
+  tiers:[["Вес",[["Соперничество",1,2],["Статус",1,1]]],["Узы",[["Принадлежность",2,3]]],["Опора",[["Безопасность",4,4],["Контроль",1,1]]],["Тело и влечение",[["Инстинкт",3,3],["Страсть",2,3]]]],
+  vices:[["Похоть","Страсть",0],["Зависть","Соперничество",0]]}];
+const clone=o=>JSON.parse(JSON.stringify(o));
+const SD={opps:clone(OPP_BASE),sel:"soldier",cur:null,curRes:15,dia:null,G:7,target:"Тело и влечение",edit:false,a1:true,log:[],seq:1};
+try{const saved=JSON.parse(localStorage.getItem("kw-opps")||"[]");if(Array.isArray(saved))for(const o of saved)if(o&&o.id&&!SD.opps.some(x=>x.id===o.id))SD.opps.push(o)}catch(e){}
+function saveOpps(){try{localStorage.setItem("kw-opps",JSON.stringify(SD.opps.filter(o=>o.id!=="soldier")))}catch(e){}}
+function diaBase(a){const b=(a.blocks||[]).find(x=>x.table&&/пирамида/.test(x.title));const t=[];if(!b)return t;const num=x=>parseFloat(String(x).replace(",","."));
+  for(const r of b.table.rows){if(r[0]||!t.length)t.push([r[0],[]]);const[e,n]=String(r[2]).split("/").map(num);t[t.length-1][1].push([r[1],e,n,r[3]])}return t}
+function sdReset(a){SD.dia=diaBase(a);const o=SD.opps.find(x=>x.id===SD.sel)||SD.opps[0];SD.sel=o.id;SD.cur=clone(o);SD.curRes=o.res;SD.G=7;SD.log=[];
+  const all=SD.cur.tiers.map(t=>t[0]);if(!all.includes(SD.target))SD.target=all.includes("Тело и влечение")?"Тело и влечение":all[0]}
+const oppNeed=name=>{for(const[,ns]of SD.cur.tiers)for(const n of ns)if(n[0]===name)return n;return null};
+const viceOn=name=>SD.cur.vices.filter(v=>v[1]===name).reduce((s,v)=>s+(+v[2]||0),0);
+const fmt=x=>String(Math.round(x*100)/100).replace(".",",");
+function hit(tn){const t=SD.cur.tiers.find(x=>x[0]===tn);if(!t)return null;const ns=t[1];
+  const E=ns.reduce((s,n)=>s+n[1],0),N=ns.reduce((s,n)=>s+n[2],0),p=ns.reduce((s,n)=>s+viceOn(n[0]),0),A=SD.G+p,diff=A-E,pass=A>E,need2=2*Math.max(0,E),enough=pass&&A>=need2,r=E>0?A/E:Infinity;
+  const share=E>0?diff/E:Infinity;const give=!pass?["ничего",0,"ничего"]:share<1?["долю "+Math.round(share*100)+" %",share,"доля"]:share===1?["всё — Жертва",1,"Жертва"]:["всё и переход к игроку",1,"переход"];
+  const eat=pass?Math.min(SD.G,diff):0,short=enough?0:Math.max(0,need2-A);
+  return{name:tn,ns,E,N,p,A,diff,pass,need2,enough,r,give,eat,short,Gafter:SD.G-eat+short}}
+function diaDef(tn){const t=SD.dia&&SD.dia.find(x=>x[0]===tn);if(!t)return null;const ns=t[1].filter(n=>!/Пустота/.test(n[0]));if(!ns.length)return null;return ns.reduce((s,n)=>s+n[1]-SD.G,0)}
+function stand(a){
+  if(!SD.dia)sdReset(a);
+  const box=el("div",{class:"sd"});
+  /* управление */
+  const oppSel=el("select",{id:"sd-opp","aria-label":"Противник",onchange:e=>{SD.sel=e.target.value;sdReset(a);renderRead()}},SD.opps.map(o=>el("option",{value:o.id,selected:o.id===SD.sel},o.name)));
+  const slider=(id,label,val,max,on)=>el("label",{class:"sd-sl"},el("span",{},label,el("b",{},val)),el("input",{id,type:"range",min:0,max,step:1,value:val,oninput:e=>{on(+e.target.value);renderStandOnly(a)}}));
+  box.append(el("div",{class:"sd-ctl"},
+    el("div",{class:"sd-grp"},el("span",{class:"sd-lab"},"Противник"),oppSel,
+      el("button",{class:"btn line",type:"button",onclick:()=>{const o=clone(SD.cur);o.id="opp"+Date.now();o.name="Противник "+(SD.opps.length+1);o.note="свой противник";o.res=SD.curRes||o.res;SD.opps.push(o);SD.sel=o.id;SD.edit=true;saveOpps();sdReset(a);renderRead()}},"+ новый"),
+      el("button",{class:"btn line"+(SD.edit?" on":""),type:"button","aria-pressed":String(SD.edit),onclick:()=>{SD.edit=!SD.edit;renderRead()}},SD.edit?"Готово":"Изменить числа"),
+      SD.sel!=="soldier"?el("button",{class:"btn warn",type:"button",onclick:()=>{SD.opps=SD.opps.filter(o=>o.id!==SD.sel);SD.sel="soldier";saveOpps();sdReset(a);renderRead()}},"Удалить"):""),
+    el("div",{class:"sd-grp sliders"},slider("sd-g","Голод Дианы ",SD.G,28,v=>SD.G=v),
+      ...SD.cur.vices.map((v,i)=>slider("sd-v"+i,v[0]+" · "+v[1]+" ",v[2],8,x=>{v[2]=x}))),
+    el("div",{class:"sd-grp"},el("button",{class:"btn main",type:"button",onclick:()=>{apply();renderRead()}},"Нанести удар"),
+      el("button",{class:"btn line",type:"button",onclick:()=>{SD.G+=2;SD.log.unshift("Новый ход: Голод +2 → "+SD.G);renderRead()}},"Новый ход: Голод +2"),
+      el("button",{class:"btn line",type:"button",onclick:()=>{sdReset(a);renderRead()}},"Сброс"),
+      el("label",{class:"sd-chk"},el("input",{type:"checkbox",id:"sd-a1",checked:SD.a1,onchange:e=>{SD.a1=e.target.checked;renderStandOnly(a)}}),"показывать, сколько отдаёт цель"))));
+  /* сетка: Диана | ось | противник */
+  const grid=el("div",{class:"sd-grid"});
+  grid.append(el("div",{class:"sd-h tierh"},el("span",{},"число под ступенью — защита Дианы")),el("div",{class:"sd-h"},el("b",{},"Диана"),el("span",{},"у всех потребностей −"+SD.G+" от Голода")),
+    el("div",{class:"sd-h ax"},el("b",{},"Ось ступеней"),el("div",{class:"axkey"},el("span",{title:"Атака Дианы: Голод один раз + пороки ступени"},"атака"),el("span",{title:"Атака минус защита. ✓ — «достаточно»: атака не меньше двух защит, Диане +1"},"разница"),el("span",{title:"Защита противника: сумма «есть» потребностей ступени"},"защита")),el("span",{class:"sd-leg"},el("span",{class:"lw"},"+ пробивает"),el("span",{class:"ll"},"− держит"),el("span",{},"· ✓ достаточно · подчёркнута цель"))),
+    el("div",{class:"sd-h"},el("b",{},SD.cur.name),el("span",{},SD.cur.note+" · ресурс "+fmt(SD.curRes)+" из "+SD.cur.res+" (держит "+SD.cur.hold+")")));
+  TIERS.forEach((tn,i)=>{const w=66+i*(34/5);
+    const dt=SD.dia.find(t=>t[0]===tn);const ot=SD.cur.tiers.find(t=>t[0]===tn);
+    {const d=diaDef(tn);grid.append(el("div",{class:"sd-tier"},el("span",{},tn),d==null?"":el("span",{class:"tdd"+(d<0?" neg":""),title:"Защита Дианы на этой ступени: сумма её «есть» с минусом от Голода. Так она держит удар в ход соперника"},fmt(d))))}
+    grid.append(el("div",{class:"sd-cell"},dt?el("div",{class:"trow",style:"width:"+w+"%"},dt[1].map(([nm,e,n,who])=>{
+        if(/Пустота/.test(nm))return sdCell({kind:"void",pct:SD.G/7,content:()=>[el("div",{class:"nn"},"Голод"),el("div",{class:"nv"},SD.G+"/7")]});
+        const eff=e-SD.G;return sdCell({kind:eff<0?"neg":"pos",pct:Math.abs(eff)/n,attrs:{title:nm+": есть "+fmt(e)+" из "+fmt(n)+", с Голодом "+fmt(eff)+(who==="◇"?" · ◇ число Claude, не подтверждено":"")},
+          content:()=>[el("div",{class:"nn"},nm,who==="◇"?el("span",{class:"pmark"}," ◇"):""),el("div",{class:"nv"},fmt(e)+"/"+fmt(n)+" → "+fmt(eff))]})})):""));
+    const axis=el("div",{class:"sd-ax"});
+    const dd=diaDef(tn);const sg=v=>v<0?"("+fmt(v)+")":fmt(v);
+    const tdd=null;const ddEl=dd!=null?el("span",{class:"dd"+(dd<0?" neg":""),title:"Сумма «есть» Дианы на этой ступени с минусом от Голода — так она защищается в ход соперника"},"защита Дианы "+fmt(dd)):"";
+    if(ot){const h=hit(tn),ok=h.pass,on=SD.target===tn;const pick=()=>{SD.target=tn;renderStandOnly(a)};
+      axis.append(el("div",{class:"ax-row "+(ok?"win":"lose")+(on?" on":""),role:"button",tabindex:"0",onclick:pick,onkeydown:ev=>{if(ev.key==="Enter")pick()},title:"Атака: Голод "+SD.G+(h.p?" + пороки "+fmt(h.p):"")+" = "+fmt(h.A)+"\nЗащита: «есть» "+ot[1].map(n=>sg(n[1])).join(" + ")+" = "+fmt(h.E)+"\nРазница: "+(h.diff>0?"+":"")+fmt(h.diff)+(ok?" — пробивает":" — держит")+"\n«Достаточно» (Диане +1): от "+fmt(h.need2)+(h.enough?" — взято":" — не взято")+"\nГолод: "+SD.G+(h.eat?" − "+fmt(h.eat)+" (съела)":"")+(h.short?" + "+fmt(h.short)+" (Ламия: не хватило до «достаточно»)":"")+" = "+fmt(h.Gafter)+"\nЩелчок — выбрать эту ступень"},
+        el("div",{class:"ax-l"},el("b",{},fmt(h.A))),
+        el("div",{class:"ax-c"},el("b",{},(h.diff>0?"+":"")+fmt(h.diff)+(h.enough?"✓":""))),
+        el("div",{class:"ax-r"},el("b",{},fmt(h.E))),
+        on?el("div",{class:"ax-det"},el("span",{},("Голод станет "+fmt(h.Gafter)+(h.short?" (Ламия +"+fmt(h.short)+")":"")),SD.a1?[" · ",el("i",{title:"Сколько отдаст цель: доля ресурса = разница ÷ защита; игроку ¼, Эстиме ¾"},!h.pass?"ничего не отдаст":h.give[2]==="переход"?"отдаст всё и перейдёт к игроку":h.give[2]==="Жертва"?"отдаст всё — Жертва":"отдаст "+fmt(SD.curRes*h.give[1])+" из "+fmt(SD.curRes))]:"")):""))}
+    else axis.append(el("div",{class:"ax-row none"},el("div",{class:"ax-l"}),el("div",{class:"ax-c"},el("span",{class:"ax-dash",title:"У обычных персонажей этой ступени нет"},"—")),el("div",{class:"ax-r"})));
+    grid.append(axis);
+    grid.append(el("div",{class:"sd-cell"},ot?el("div",{class:"trow",style:"width:"+w+"%"},ot[1].map(n=>{const[nm,e,norm]=n;const p=viceOn(nm);
+        const sel=()=>{SD.target=tn;renderStandOnly(a)};
+        return sdCell({kind:e<0?"neg":"pos",pct:Math.abs(e)/norm,extra:" opp"+(SD.target===tn?" tgt":""),
+          attrs:{role:"button",tabindex:"0",title:"Бить по ступени «"+tn+"»",onclick:ev=>{if(ev.target.closest(".pm"))return;sel()},onkeydown:ev=>{if(ev.key==="Enter")sel()}},
+          content:live=>[el("div",{class:"nn"},nm),el("div",{class:"nv"},fmt(e)+"/"+fmt(norm)),
+            p?el("div",{class:"vtag"},SD.cur.vices.filter(v=>v[1]===nm&&v[2]>0).map(v=>v[0]+" "+v[2]).join(", ")):"",
+            SD.edit?el("div",{class:"pm"},el("span",{},"есть"),live?pmBtn("−",()=>{n[1]=Math.max(-10,n[1]-.5)}):el("span",{class:"pm-b"},"−"),live?pmBtn("+",()=>{n[1]=Math.min(n[2],n[1]+.5)}):el("span",{class:"pm-b"},"+"),
+              el("span",{},"норма"),live?pmBtn("−",()=>{n[2]=Math.max(1,n[2]-1);n[1]=Math.min(n[1],n[2])}):el("span",{class:"pm-b"},"−"),live?pmBtn("+",()=>{n[2]+=1}):el("span",{class:"pm-b"},"+")):""]})})):el("div",{class:"sd-empty"})));
+  });
+  box.append(grid);
+  /* итог удара */
+  const h=hit(SD.target);
+  if(h){const after=h.Gafter;
+    box.append(el("div",{class:"sd-res"},
+      el("div",{},el("h4",{},"Удар по ступени «"+h.name+"»"),el("p",{},"атака = Голод "+SD.G+" (один раз)"+(h.p?" + пороки "+fmt(h.p):"")+" = ",el("b",{},fmt(h.A))),el("p",{},"защита = «есть» "+h.ns.map(n=>fmt(n[1])).join(" + ")+" = ",el("b",{},fmt(h.E))," · разница ",el("b",{},(h.diff>0?"+":"")+fmt(h.diff))),
+        el("p",{class:"sd-out "+(!h.pass?"fail":h.enough?"enough":"pass")},!h.pass?"Не пробила: атака не больше защиты":h.enough?"Достаточно: атака не меньше двух защит ("+fmt(h.need2)+")":"Пробила; до «достаточно» нужно "+fmt(h.need2)),
+        el("p",{class:"sd-note"},"Обязательное распределение (A5) переписывается на ступени — стенд пока бьёт одну ступень.")),
+      el("div",{},el("h4",{},"Диана после"),el("p",{},"Голод "+SD.G+(h.eat?" − "+fmt(h.eat)+" (съела)":"")+(h.short?" + "+fmt(h.short)+" (Ламия: не хватило до «достаточно»)":"")+" → ",el("b",{},fmt(after))),el("p",{},"минус у всех потребностей: −"+SD.G+" → ",el("b",{},"−"+after)),
+        h.enough?el("p",{},"все потребности ",el("b",{},"+1")," (могут уйти выше нормы)"):el("p",{class:"sd-muted"},"бонуса +1 нет")),
+      el("div",{},el("h4",{},SD.cur.name+" после"),h.pass?el("p",{},"◇ потребности ступени закрыты полностью (обмен): "+h.ns.map(n=>n[0]+" "+fmt(n[1])+"/"+fmt(n[2])+" → "+fmt(n[2])+"/"+fmt(n[2])).join(", ")):el("p",{class:"sd-muted"},"ничего не изменилось"),
+        SD.a1&&h.pass?el("p",{},"отдаёт ",el("b",{},h.give[0])," — "+fmt(SD.curRes*h.give[1])+" из "+fmt(SD.curRes)+"; «"+SD.cur.hold+"» падает пропорционально. Игроку ¼ — "+fmt(SD.curRes*h.give[1]/4)+", Эстиме ¾ — "+fmt(SD.curRes*h.give[1]*3/4)):"",
+        el("p",{class:"sd-muted"},"Сколько отдаёт цель (решено 02.12): доля ресурса = разница ÷ защита; ровно 100 % — Жертва, больше — переход."))));
+  }
+  if(SD.log.length)box.append(el("ol",{class:"sd-log"},SD.log.map(l=>el("li",{},l))));
+  return box;
+}
+function sdCell({kind,pct,content,attrs,extra}){const p=Math.max(0,Math.min(1,pct||0));
+  return el("div",Object.assign({class:"need sdc2 "+kind+(p>=1?" sd-full":p<=0?" sd-zero":"")+(extra||""),style:"--p:"+(p*100).toFixed(1)+"%"},attrs||{}),
+    el("div",{class:"lay"},content(true)),el("div",{class:"fillw","aria-hidden":"true"},el("div",{class:"lay"},content(false))))}
+function pmBtn(t,f){return el("button",{class:"pm-b",type:"button","aria-label":t,onclick:e=>{e.stopPropagation();f();const o=SD.opps.find(x=>x.id===SD.sel);if(o&&o.id!=="soldier"){o.tiers=clone(SD.cur.tiers);o.vices=clone(SD.cur.vices);saveOpps()}renderStandOnly(A(st.page))}},t)}
+function apply(){const h=hit(SD.target);if(!h)return;
+  if(!h.pass){const g1=SD.G;SD.G=h.Gafter;SD.log.unshift("«"+h.name+"»: "+fmt(h.A)+" : "+fmt(h.E)+" — не пробила · Ламия +"+fmt(h.short)+" · Голод "+g1+" → "+fmt(SD.G));return}
+  const g0=SD.G;SD.G=h.Gafter;
+  if(h.enough)for(const[,ns]of SD.dia)for(const n of ns)if(!/Пустота/.test(n[0]))n[1]=n[1]+1;
+  for(const n of h.ns)n[1]=n[2];
+  let extra="";if(SD.a1){const lost=SD.curRes*h.give[1];SD.curRes=Math.max(0,SD.curRes-lost);const hn=oppNeed(SD.cur.hold);if(hn)hn[1]=Math.round(hn[2]*(SD.curRes/SD.cur.res)*100)/100;extra=" · отдал "+fmt(lost)+(h.give[2]==="переход"?" — переход":h.give[2]==="Жертва"?" — Жертва":"")}
+  SD.log.unshift("«"+h.name+"»: "+fmt(h.A)+" : "+fmt(h.E)+", разница +"+fmt(h.diff)+" · Голод "+g0+" → "+fmt(SD.G)+(h.short?" (Ламия +"+fmt(h.short)+")":"")+(h.enough?" · Диане +1 ко всем":"")+extra)}
+function renderStandOnly(a){const old=pane.querySelector(".sd");if(!old){renderRead();return}const y=pane.scrollTop;old.replaceWith(stand(a));pane.scrollTop=y}
+
+/* конспект очищен 02.12: книги, отрывки, комментарии и стикеры удалены */
+for(const k in PASS)delete PASS[k];for(const k in BOOKS)delete BOOKS[k];
+ARTS.forEach(a=>{a.refs=[];a.general=[];a.where=[]});STK=[];
+for(const k of Object.keys(HIST)){if(k.startsWith("book:"))delete HIST[k];else HIST[k]=HIST[k].map(r=>r[5]&&!r[5].includes("/")?r.slice(0,5):r)}
+st.mode="dossier";
+render();
+}
+</script>
+</body>
+</html>
